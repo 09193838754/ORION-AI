@@ -1,0 +1,33 @@
+name: AEGIS OmniScan
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: aegis-omniscan
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover public opportunities
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scanner.py --out reports
+      - name: Upload research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-omniscan-report
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14

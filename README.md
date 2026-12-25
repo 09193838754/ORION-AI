@@ -3,7 +3,7 @@
 AEGIS OmniScan is a research-only opportunity discovery MVP. It searches public GitHub issues for blockchain/Web3 bounty, reward and grant work, ranks leads using transparent evidence rules, and exports a timestamped JSON + Markdown report.
 
 ## What it does
-- Searches public GitHub issue data for open Web3/blockchain bounty and grant leads.
+- Searches public GitHub issue data across eight query families: blockchain/Web3 bounties, grants, bug bounties, smart-contract audit contests, retroactive grants, hackathon prizes and ecosystem grants.
 - Deduplicates by issue URL and filters out closed items.
 - Extracts stated reward amounts when explicitly present; it never invents a payout.
 - Scores evidence quality and freshness, not probability of profit.

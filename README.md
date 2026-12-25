@@ -15,7 +15,13 @@ AEGIS OmniScan is a research-only opportunity discovery MVP. It searches public 
 - This MVP does not scan every chain or every airdrop/DeFi protocol. Initial coverage is public GitHub bounty/grant work only.
 
 ## Automated runs
-GitHub Actions runs every 6 hours and can also be started manually. Scheduled runs can be delayed by GitHub; this is periodic cloud execution, not a continuously running 24/7 server.
+The workflow is configured for a six-hour schedule and manual dispatch, but the linked GitHub account currently displays an account-level Actions-disabled message. Therefore automated runs are NOT confirmed and should be treated as unavailable until GitHub restores Actions. This is not a 24/7 service.
+
+## Run from Android using Google Colab
+1. Open the notebook: https://github.com/09193838754/ORION-AI/blob/main/notebooks/AEGIS_OmniScan_Manual_Run.ipynb
+2. Choose **Open in Colab** (or open the notebook in Colab using its GitHub URL).
+3. Run the cells in order. The notebook downloads the public scanner source, executes it, and offers the JSON and Markdown reports for download.
+4. This is a manual scan, not background or scheduled monitoring.
 
 ## Run locally
 ```bash

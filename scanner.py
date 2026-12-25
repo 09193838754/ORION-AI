@@ -12,6 +12,11 @@ QUERIES = [
     'is:issue is:open bounty blockchain',
     'is:issue is:open bounty web3',
     'is:issue is:open grant blockchain',
+    'is:issue is:open "bug bounty" web3',
+    'is:issue is:open "audit contest" smart contract',
+    'is:issue is:open "retroactive grant" blockchain',
+    'is:issue is:open hackathon prize web3',
+    'is:issue is:open "ecosystem grant" crypto',
 ]
 TERMS = re.compile(r"\b(bounty|bounties|reward|prize|grant|funding|paid)\b", re.I)
 AMOUNT = re.compile(r"(?i)(?:\$\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:USDC|USDT|ETH|BTC|USD))")

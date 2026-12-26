@@ -12,11 +12,19 @@ For one wallet, dApp, or relayer team:
 
 1. Review the team's Arbitrum One RPC topology and configured endpoints.
 2. Run or review a bounded read-only health-measurement session using endpoints the customer authorizes.
-3. Produce a concise evidence report covering response latency, head lag, endpoint errors, measurement limitations, and route-selection recommendations.
-4. Provide a technical integration checklist and a proposed safe rollout plan.
+3. Run the new repeat-sample audit (`python -m hyperroute.route_audit`) against the customer's approved read RPC endpoints and produce a JSON evidence report covering median/p95 latency, success rate, head lag, endpoint errors, eligibility ranking, and measurement limitations.
+4. Provide a technical integration checklist and a proposed safe rollout plan, including explicit boundaries between read-only route intelligence and transaction submission.
 5. No private keys, seed phrases, custody, signing, transaction broadcast, or production access.
 
 A customer must supply or approve the endpoints and any measurement access. No performance improvement is promised before measurement.
+
+## Deliverables
+
+- Timestamped JSON route-audit evidence file.
+- Human-readable findings and route recommendation summary.
+- Integration checklist and rollout risks.
+
+The measurement is limited to the agreed sampling window and approved endpoints. It is not a continuous monitoring SLA.
 
 ## Commercial terms
 

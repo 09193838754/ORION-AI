@@ -1,0 +1,52 @@
+name: AEGIS HyperRoute CI and read-only monitor
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "hyperroute/**"
+      - "tests/**"
+      - "docs/HYPERROUTE_*.md"
+      - ".github/workflows/hyperroute-monitor.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyperroute-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  read-only-monitor:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe configured Arbitrum read RPC endpoints
+        run: python -m hyperroute.monitor
+      - name: Preserve health snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperroute-health-${{ github.run_id }}
+          path: hyperroute-health.json
+          if-no-files-found: ignore
+          retention-days: 7

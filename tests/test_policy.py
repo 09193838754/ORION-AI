@@ -34,4 +34,5 @@ class AdaptivePolicyTests(unittest.TestCase):
         self.assertFalse(fee_collection_eligibility(**args)["eligible"])
 
 
-if __ (unittest.main)
+if __name__ == "__main__":
+    unittest.main()

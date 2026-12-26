@@ -2,6 +2,9 @@ name: AEGIS Chain devnet smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - aegis-chain-devnet
   pull_request:
     paths:
       - 'chain/**'
@@ -53,7 +56,14 @@ jobs:
           grep -q '0x40000' "$RUNNER_TEMP/chain-id.json"
           curl --silent --show-error --fail http://127.0.0.1:26657/status | tee "$RUNNER_TEMP/status.json"
           grep -q 'aegis-devnet-1' "$RUNNER_TEMP/status.json"
-          curl --silent --show-error --fail http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":2}' | tee "$RUNNER_TEMP/block-number.json"
+          for i in $(seq 1 60); do
+            curl --silent --show-error --fail http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":2}' > "$RUNNER_TEMP/block-number.json"
+            if grep -Eq '"result":"0x[1-9a-f][0-9a-f]*"' "$RUNNER_TEMP/block-number.json"; then
+              cat "$RUNNER_TEMP/block-number.json"
+              break
+            fi
+            sleep 5
+          done
           grep -Eq '"result":"0x[1-9a-f][0-9a-f]*"' "$RUNNER_TEMP/block-number.json"
 
       - name: Print sanitized smoke-test summary

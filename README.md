@@ -6,6 +6,7 @@ AEGIS HyperRoute is an early, non-custodial Arbitrum One transaction-path intell
 
 - Arbitrum One only (chain ID 42161).
 - Read-only RPC endpoint health checks and route comparison logic.
+- Repeated-sample route audit with median/p95 latency, success rate, head lag, and deterministic eligibility ranking (`python -m hyperroute.route_audit`).
 - Measures response latency, block-head freshness, and gas-price availability.
 - Uses policy gates to reject wrong-chain, stale, slow, or unreliable routes.
 - Includes a prepaid-fee authorization policy module and tests.
@@ -39,6 +40,14 @@ See [the first paid pilot offer](sales/HYPERROUTE_FIRST_PAID_PILOT.md).
 Branch: `aegis-hyperroute-mvp`
 
 Open pull request: https://github.com/09193838754/ORION-AI/pull/1
+
+Generate a bounded read-only route audit (no transaction signing or broadcasting):
+
+```bash
+python -m hyperroute.route_audit --rpc https://arb1.arbitrum.io/rpc --samples 5 --interval 1 --out hyperroute-route-audit.json
+```
+
+To compare multiple customer-authorized read RPCs, repeat `--rpc` for each endpoint. The report is a measurement of that sampling window, not an SLA or a guarantee of transaction inclusion.
 
 Run tests locally with:
 

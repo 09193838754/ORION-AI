@@ -10,6 +10,7 @@ AEGIS HyperRoute is an early, non-custodial Arbitrum One transaction-path intell
 - Measures response latency, block-head freshness, and gas-price availability.
 - Uses policy gates to reject wrong-chain, stale, slow, or unreliable routes.
 - Includes a prepaid-fee authorization policy module and tests.
+- Includes an Intent-to-Evidence provider market: validates competing RPC/Bundler/Paymaster-style offers against customer limits and ranks eligible offers transparently (`hyperroute.intent_market`).
 
 ## Important limits
 
@@ -40,6 +41,14 @@ See [the first paid pilot offer](sales/HYPERROUTE_FIRST_PAID_PILOT.md).
 Branch: `aegis-hyperroute-mvp`
 
 Open pull request: https://github.com/09193838754/ORION-AI/pull/1
+
+Run the provider-market decision tests:
+
+```bash
+python -m unittest discover -s tests -p 'test_intent_market.py'
+```
+
+The Intent-to-Evidence engine is currently a deterministic decision prototype. It does not authenticate providers, verify signatures/evidence, escrow funds, or execute transactions. See [the architecture note](docs/AEGIS_INTENT_TO_EVIDENCE_MARKET.md).
 
 Generate a bounded read-only route audit (no transaction signing or broadcasting):
 

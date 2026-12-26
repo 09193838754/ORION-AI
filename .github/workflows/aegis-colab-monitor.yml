@@ -1,0 +1,58 @@
+name: AEGIS Colab Monitor Execution
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aegis-colab-expansion
+    paths:
+      - "colab/AEGIS_Mesh_ReadOnly_Monitor.ipynb"
+      - ".github/workflows/aegis-colab-monitor.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-colab-monitor
+  cancel-in-progress: false
+
+jobs:
+  execute-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AEGIS_OUTPUT_DIR: ${{ github.workspace }}/aegis_output
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install notebook execution dependencies
+        run: python -m pip install --upgrade pip nbconvert ipykernel
+
+      - name: Execute read-only multi-chain monitor
+        run: |
+          mkdir -p "$AEGIS_OUTPUT_DIR" executed_notebook
+          jupyter nbconvert --to notebook --execute \
+            colab/AEGIS_Mesh_ReadOnly_Monitor.ipynb \
+            --output AEGIS_Mesh_ReadOnly_Monitor_executed.ipynb \
+            --output-dir executed_notebook \
+            --ExecutePreprocessor.timeout=180 \
+            --ExecutePreprocessor.kernel_name=python3
+
+      - name: Upload telemetry and executed notebook
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-readonly-monitor-${{ github.run_number }}
+          path: |
+            aegis_output/
+            executed_notebook/
+          if-no-files-found: warn
+          retention-days: 14

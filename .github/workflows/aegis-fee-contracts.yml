@@ -1,0 +1,27 @@
+name: AEGIS fee contract tests
+
+on:
+  push:
+    branches: [aegis-chain-devnet]
+    paths:
+      - 'chain/contracts/**'
+      - '.github/workflows/aegis-fee-contracts.yml'
+  pull_request:
+    paths:
+      - 'chain/contracts/**'
+      - '.github/workflows/aegis-fee-contracts.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundry-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run AEGIS fee contract tests
+        working-directory: chain/contracts
+        run: forge test -vvv

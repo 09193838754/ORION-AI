@@ -28,7 +28,7 @@ contract AEGISServiceFeeVaultTest {
     }
     function testRejectsFeeAboveFivePercent() public {
         bool reverted;
-        try new AEGISServiceFeeVault(treasury, provider, 501) returns (AEGISServiceFeeVault) {
+        try new AEGISServiceFeeVault(treasury, provider, 501) returns (AEGISServiceFeeVault deployed) {
             reverted = false;
         } catch {
             reverted = true;

@@ -1,39 +1,49 @@
-# AEGIS OmniScan — Blockchain Opportunity Radar
+# AEGIS HyperRoute
 
-AEGIS OmniScan is a research-only opportunity discovery MVP. It searches public GitHub issues for blockchain/Web3 bounty, reward and grant work, ranks leads using transparent evidence rules, and exports a timestamped JSON + Markdown report.
+AEGIS HyperRoute is an early, non-custodial Arbitrum One transaction-path intelligence prototype.
 
-## What it does
-- Searches public GitHub issue data across eight query families: blockchain/Web3 bounties, grants, bug bounties, smart-contract audit contests, retroactive grants, hackathon prizes and ecosystem grants.
-- Deduplicates by issue URL and filters out closed items.
-- Extracts stated reward amounts when explicitly present; it never invents a payout.
-- Scores evidence quality and freshness, not probability of profit.
-- Produces a report artifact for manual review.
+## Current MVP scope
 
-## What it does NOT do
-- It does not trade, connect to wallets, sign transactions, move funds, or guarantee income.
-- A GitHub issue is a lead, not proof that a bounty is funded or payable. Verify sponsor, terms, eligibility, deadline, acceptance criteria and payment method on the original project page before spending time or money.
-- This MVP does not scan every chain or every airdrop/DeFi protocol. Initial coverage is public GitHub bounty/grant work only.
+- Arbitrum One only (chain ID 42161).
+- Read-only RPC endpoint health checks and route comparison logic.
+- Measures response latency, block-head freshness, and gas-price availability.
+- Uses policy gates to reject wrong-chain, stale, slow, or unreliable routes.
+- Includes a prepaid-fee authorization policy module and tests.
 
-## Automated runs
-The workflow is configured for a six-hour schedule and manual dispatch, but the linked GitHub account currently displays an account-level Actions-disabled message. Therefore automated runs are NOT confirmed and should be treated as unavailable until GitHub restores Actions. This is not a 24/7 service.
+## Important limits
 
-## Run from Android using Google Colab
-1. Open the notebook: https://github.com/09193838754/ORION-AI/blob/main/notebooks/AEGIS_OmniScan_Manual_Run.ipynb
-2. Choose **Open in Colab** (or open the notebook in Colab using its GitHub URL).
-3. Run the cells in order. The notebook downloads the public scanner source, executes it, and offers the JSON and Markdown reports for download.
-4. This is a manual scan, not background or scheduled monitoring.
+This repository is **not a production transaction-routing service**. It does not currently:
+- sign, broadcast, or execute user transactions;
+- accept or custody customer funds;
+- generate payment invoices or verify on-chain customer payments;
+- run a production 24/7 service or provide an SLA;
+- guarantee faster inclusion, ordering, confirmation, or finality.
 
-## Run locally
+Never provide seed phrases or private keys. Any future transaction execution requires separate user approval, a reviewed executor, independent receipt verification, persistent idempotency, and a tested refund process.
+
+On Arbitrum, a submission path can affect how a transaction reaches the Sequencer, but it cannot override Sequencer ordering policy or guarantee inclusion. See the [official transaction lifecycle documentation](https://docs.arbitrum.io/how-arbitrum-works/deep-dives/transaction-lifecycle).
+
+## First commercial path
+
+The first proposed engagement is a limited, paid **integration-readiness pilot** for an Arbitrum wallet, dApp, payment app, or relayer team:
+1. Review customer-authorized RPC endpoints.
+2. Run or review a bounded read-only health-measurement session.
+3. Deliver an evidence-based route-health report and integration recommendations.
+
+The pilot is not live transaction execution. Exact scope, price, payment asset/network, delivery terms, and refund terms must be agreed in writing before accepting payment. Do not accept funds until a verified payment destination and refund process are configured.
+
+See [the first paid pilot offer](sales/HYPERROUTE_FIRST_PAID_PILOT.md).
+
+## Development
+
+Branch: `aegis-hyperroute-mvp`
+
+Open pull request: https://github.com/09193838754/ORION-AI/pull/1
+
+Run tests locally with:
+
 ```bash
-python scanner.py --out reports
+python -m unittest discover -s tests
 ```
 
-The scanner uses only Python's standard library. Set `GITHUB_TOKEN` to increase API rate limits. Never commit tokens or wallet secrets.
-
-## Reports
-Each run creates:
-- `opportunities.json` — machine-readable leads with source URLs and evidence notes.
-- `report.md` — human-readable Persian summary.
-
-## Commercial direction
-The first potential paid product is a verified opportunity research brief for Web3 teams and independent builders. Customer leads and sales are not yet integrated; no customer or revenue is claimed by this repository.
+A successful local test run does not establish production readiness. Live endpoint measurements, load testing, security review, payment verification, and executor review remain separate release gates.

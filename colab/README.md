@@ -32,3 +32,6 @@ If Colab cannot open the branch URL, open the repository in GitHub, switch to br
 3. Build a deterministic service-evidence registry (service ID, provider, evidence hash, quoted fee, payment reference, delivery status).
 4. Test the fee vault only on a test network with test assets.
 5. Do not launch a public mainnet or accept customer funds before persistent validators, independent security review, incident procedures and clear fee disclosure are in place.
+
+
+Automated execution is configured through `.github/workflows/aegis-colab-monitor.yml`. A push affecting the notebook or workflow on this branch triggers a read-only scan; artifacts are retained for 14 days. This is a finite CI run, not a 24/7 validator or production chain.

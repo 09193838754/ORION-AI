@@ -27,13 +27,21 @@ def percentile(values: list[float], p: float) -> float | None:
     return round(float(ordered[index]), 2)
 
 
-def summarize_samples(url: str, samples: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize_samples(url: str, samples: list[dict[str, Any]], reference_heads: list[int | None] | None = None) -> dict[str, Any]:
     total = len(samples)
     healthy = [s for s in samples if s.get("ok") is True]
     latencies = [float(s["latency_ms"]) for s in healthy]
     blocks = [int(s["head_block"]) for s in healthy]
-    freshest = max(blocks) if blocks else None
-    head_lag = max(0, freshest - min(blocks)) if blocks else None
+    if reference_heads is None:
+        head_lags = [0 for _ in healthy]
+    else:
+        head_lags = [
+            max(0, reference_heads[index] - int(sample["head_block"]))
+            for index, sample in enumerate(samples)
+            if sample.get("ok") is True and index < len(reference_heads)
+            and reference_heads[index] is not None
+        ]
+    head_lag = max(head_lags) if head_lags else (0 if healthy else None)
     success_rate = len(healthy) / total if total else 0.0
     p95 = percentile(latencies, 0.95)
     median = statistics.median(latencies) if latencies else None
@@ -71,7 +79,17 @@ def run_audit(urls: list[str], samples: int = 5, interval_seconds: float = 1.0) 
             collected[url].append(probe(url))
         if index + 1 < samples and interval_seconds:
             time.sleep(interval_seconds)
-    summaries = [summarize_samples(url, data) for url, data in collected.items()]
+    reference_heads: list[int | None] = []
+    for index in range(samples):
+        round_heads = [
+            int(collected[url][index]["head_block"])
+            for url in urls if collected[url][index].get("ok") is True
+        ]
+        reference_heads.append(max(round_heads) if round_heads else None)
+    summaries = [
+        summarize_samples(url, data, reference_heads)
+        for url, data in collected.items()
+    ]
     ranked = sorted(
         (item for item in summaries if item["eligible"]),
         key=lambda item: (-float(item["score"]), item["p95_latency_ms"], item["url"]),

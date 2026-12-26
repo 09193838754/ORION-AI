@@ -1,0 +1,80 @@
+name: AEGIS Chain devnet smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aegis-chain-devnet
+  pull_request:
+    paths:
+      - 'chain/**'
+      - 'docs/AEGIS_CHAIN_BLUEPRINT.md'
+      - '.github/workflows/aegis-chain-devnet.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  local-devnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout AEGIS configuration
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: sudo apt-get update && sudo apt-get install -y jq make gcc
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.12'
+          cache: false
+
+      - name: Checkout pinned Cosmos EVM reference implementation
+        uses: actions/checkout@v4
+        with:
+          repository: cosmos/evm
+          ref: v0.8.0
+          path: .build/cosmos-evm
+
+      - name: Build and start isolated local reference chain
+        working-directory: .build/cosmos-evm
+        env:
+          CHAIN_ID: aegis-devnet-1
+        run: |
+          set -euo pipefail
+          ./local_node.sh -y > "$RUNNER_TEMP/aegis-node.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/aegis-node.pid"
+          for i in $(seq 1 240); do
+            if curl --silent --fail http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' | grep -q '"result"'; then
+              break
+            fi
+            sleep 5
+          done
+          curl --silent --show-error --fail http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' | tee "$RUNNER_TEMP/chain-id.json"
+          grep -q '0x40000' "$RUNNER_TEMP/chain-id.json"
+          curl --silent --show-error --fail http://127.0.0.1:26657/status | tee "$RUNNER_TEMP/status.json"
+          grep -q 'aegis-devnet-1' "$RUNNER_TEMP/status.json"
+          for i in $(seq 1 60); do
+            curl --silent --show-error --fail http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":2}' > "$RUNNER_TEMP/block-number.json"
+            if grep -Eq '"result":"0x[1-9a-f][0-9a-f]*"' "$RUNNER_TEMP/block-number.json"; then
+              cat "$RUNNER_TEMP/block-number.json"
+              break
+            fi
+            sleep 5
+          done
+          grep -Eq '"result":"0x[1-9a-f][0-9a-f]*"' "$RUNNER_TEMP/block-number.json"
+
+      - name: Print sanitized smoke-test summary
+        if: always()
+        run: |
+          echo 'AEGIS devnet smoke test uses the pinned upstream Cosmos EVM reference app in an ephemeral GitHub runner.'
+          if [ -f "$RUNNER_TEMP/chain-id.json" ]; then cat "$RUNNER_TEMP/chain-id.json"; fi
+          if [ -f "$RUNNER_TEMP/block-number.json" ]; then cat "$RUNNER_TEMP/block-number.json"; fi
+          if [ -f "$RUNNER_TEMP/aegis-node.log" ]; then tail -n 40 "$RUNNER_TEMP/aegis-node.log" | sed -E 's/(mnemonic|private key|seed phrase).*/[REDACTED]/Ig'; fi
+
+      - name: Stop local node
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/aegis-node.pid" ]; then kill "$(cat "$RUNNER_TEMP/aegis-node.pid")" || true; fi

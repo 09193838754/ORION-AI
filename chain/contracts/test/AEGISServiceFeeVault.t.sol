@@ -27,8 +27,12 @@ contract AEGISServiceFeeVaultTest {
         require(!ok, "duplicate payment accepted");
     }
     function testRejectsFeeAboveFivePercent() public {
-        bytes memory init = abi.encodePacked(type(AEGISServiceFeeVault).creationCode, abi.encode(treasury, provider, uint16(501)));
-        (bool ok,) = address(this).call(init);
-        require(!ok, "fee above cap accepted");
+        bool reverted;
+        try new AEGISServiceFeeVault(treasury, provider, 501) returns (AEGISServiceFeeVault) {
+            reverted = false;
+        } catch {
+            reverted = true;
+        }
+        require(reverted, "fee above cap accepted");
     }
 }

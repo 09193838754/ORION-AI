@@ -39,6 +39,20 @@ def run_step(name: str, command: list[str]) -> dict:
         return {"name": name, "ok": False, "error": str(exc)}
 
 
+def has_degrading_warnings(warnings: list, source_counts: dict) -> bool:
+    """GitHub is supplemental: its quota warning is non-critical if either independent feed has data."""
+    independent_records = sum(
+        int(source_counts.get(source, 0) or 0)
+        for source in ("immunefi", "rfpsear.ch")
+    )
+    for warning in warnings:
+        source = warning.get("source") if isinstance(warning, dict) else None
+        if source == "github_issues" and independent_records > 0:
+            continue
+        return True
+    return False
+
+
 def main() -> int:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     compile_result = run_step(
@@ -53,12 +67,14 @@ def main() -> int:
 
     scan_errors = []
     scan_warnings = []
+    source_counts = {}
     scan_file = REPORT_DIR / "opportunities.json"
     if scan_file.exists():
         try:
             scan_payload = json.loads(scan_file.read_text(encoding="utf-8"))
             scan_errors = scan_payload.get("errors", [])
             scan_warnings = scan_payload.get("warnings", [])
+            source_counts = scan_payload.get("source_counts", {})
         except (OSError, json.JSONDecodeError, AttributeError):
             scan_errors = [{"error": "scanner output could not be parsed"}]
     else:
@@ -67,24 +83,28 @@ def main() -> int:
     scanner_result["ok"] = bool(scanner_result.get("ok")) and not scan_errors
     scanner_result["source_error_count"] = len(scan_errors)
     scanner_result["source_warning_count"] = len(scan_warnings)
+    scanner_result["source_counts"] = source_counts
+    degrading_warning = has_degrading_warnings(scan_warnings, source_counts)
     checks = [compile_result, tests_result, scanner_result]
     if not compile_result["ok"] or not tests_result["ok"]:
         overall = "FAIL"
-    elif not scanner_result["ok"] or scan_warnings:
+    elif not scanner_result["ok"] or degrading_warning:
         overall = "DEGRADED"
     else:
         overall = "HEALTHY"
 
     payload = {
         "product": "AEGIS Guardian",
-        "version": "0.2.0",
+        "version": "0.2.1",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "overall_status": overall,
         "checks": checks,
         "opportunity_scan": {
             "output_exists": scan_file.exists(),
+            "source_counts": source_counts,
             "source_errors": scan_errors,
             "source_warnings": scan_warnings,
+            "degrading_warning": degrading_warning,
             "warning": "Leads are unverified opportunities, not customers or income.",
         },
         "safety": {

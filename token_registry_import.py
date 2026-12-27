@@ -11,10 +11,10 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request, urlopen\nfrom urllib.parse import urlsplit
 
 MAX_BYTES = 5 * 1024 * 1024
-MAX_TOKENS = 10000
+MAX_TOKENS = 10000\nALLOWED_HOST = "tokens.coingecko.com"
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
 
 

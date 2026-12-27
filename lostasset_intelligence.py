@@ -237,7 +237,7 @@ def validate_token_registry(config: dict) -> dict:
             raise CandidateError("registry chain_id or token address is invalid")
         if not symbol or len(symbol) > 32 or decimals < 0 or decimals > 36:
             raise CandidateError("registry symbol or decimals are invalid")
-        if not source_url.startswith("https://") or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", checked_on):
+        if not source_url.startswith("https://") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked_on):
             raise CandidateError("registry source_url must be HTTPS and checked_on must be YYYY-MM-DD")
         key = (chain_id, address.lower())
         if key in registry:

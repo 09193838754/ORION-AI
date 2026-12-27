@@ -114,6 +114,39 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         self.assertEqual(result["candidate_leads"], [])
         self.assertEqual(rpc.call_count, 2)
 
+
+    @patch("lostasset_intelligence.discover_contract_receipts")
+    def test_multi_network_config_keeps_network_results_separate(self, scan):
+        from lostasset_intelligence import scan_network_config
+        scan.side_effect = [
+            {"chain_id": 42161, "candidate_leads": [], "from_block": 1, "to_block": 2},
+            {"chain_id": 137, "candidate_leads": [], "from_block": 5, "to_block": 6},
+        ]
+        config = {"networks": [
+            {"chain_id": 42161, "rpc_url": "https://rpc-one.example",
+             "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]},
+            {"chain_id": 137, "rpc_url": "https://rpc-two.example",
+             "from_block": 5, "to_block": 6, "token_addresses": [TOKEN]},
+        ]}
+        result = scan_network_config(config)
+        self.assertEqual(result["network_count"], 2)
+        self.assertEqual([x["chain_id"] for x in result["network_results"]], [42161, 137])
+        self.assertNotIn("rpc_url", str(result))
+
+    def test_multi_network_config_rejects_duplicate_chain_ids(self):
+        from lostasset_intelligence import scan_network_config
+        item = {"chain_id": 42161, "rpc_url": "https://rpc.example",
+                "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
+        with self.assertRaises(CandidateError):
+            scan_network_config({"networks": [item, dict(item)]})
+
+    def test_multi_network_config_limits_network_count(self):
+        from lostasset_intelligence import scan_network_config
+        item = {"chain_id": 42161, "rpc_url": "https://rpc.example",
+                "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
+        with self.assertRaises(CandidateError):
+            scan_network_config({"networks": [dict(item, chain_id=n) for n in range(1, 7)]})
+
     def test_bounded_discovery_rejects_too_wide_range(self):
         from lostasset_intelligence import discover_contract_receipts
         with self.assertRaises(CandidateError):

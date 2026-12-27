@@ -230,15 +230,21 @@ def validate_token_registry(config: dict) -> dict:
             symbol = str(entry["symbol"]).strip()
             decimals = int(entry["decimals"])
             source_url = str(entry["source_url"])
-            checked_on = str(entry["checked_on"])\n            approved = entry["approved"]\n            source_sha256 = str(entry["source_sha256"])
+            checked_on = str(entry["checked_on"])
+            approved = entry["approved"]
+            source_sha256 = str(entry["source_sha256"])
         except (KeyError, TypeError, ValueError):
-            raise CandidateError("registry entry requires chain_id, address, symbol, decimals, source_url and checked_on") from None
+            raise CandidateError("registry entry requires chain_id, address, symbol, decimals, source_url, checked_on, approved and source_sha256") from None
         if chain_id <= 0 or not ADDRESS.fullmatch(address):
             raise CandidateError("registry chain_id or token address is invalid")
         if not symbol or len(symbol) > 32 or decimals < 0 or decimals > 36:
             raise CandidateError("registry symbol or decimals are invalid")
-        if not source_url.startswith("https://") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked_on):
+        if not source_url.startswith("https://") or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", checked_on):
             raise CandidateError("registry source_url must be HTTPS and checked_on must be YYYY-MM-DD")
+        if approved is not True:
+            raise CandidateError("every scanned token must be explicitly approved after human verification")
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", source_sha256):
+            raise CandidateError("registry source_sha256 must be a 32-byte SHA-256 hex digest")
         key = (chain_id, address.lower())
         if key in registry:
             raise CandidateError("duplicate chain-specific token in token_registry")
@@ -247,6 +253,8 @@ def validate_token_registry(config: dict) -> dict:
             "decimals": decimals,
             "source_url": source_url,
             "checked_on": checked_on,
+            "approved": approved,
+            "source_sha256": source_sha256.lower(),
         }
     return registry
 

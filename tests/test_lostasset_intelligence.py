@@ -126,10 +126,10 @@ class LostAssetIntelligenceTests(unittest.TestCase):
             "token_registry": [
                 {"chain_id": 42161, "address": TOKEN, "symbol": "TEST",
                  "decimals": 6, "source_url": "https://token-list.example/arbitrum",
-                 "checked_on": "2026-12-28"},
+                 "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64},
                 {"chain_id": 137, "address": TOKEN, "symbol": "TEST",
                  "decimals": 6, "source_url": "https://token-list.example/polygon",
-                 "checked_on": "2026-12-28"},
+                 "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64},
             ],
             "networks": [
                 {"chain_id": 42161, "rpc_url": "https://rpc-one.example",

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""AEGIS Guardian: safe, read-only health supervisor for CI runs.
+"""AEGIS Guardian: safe, read-only health supervisor for CI and Colab runs.
 
-It compiles the product, runs the test suite, executes the public-lead scanner,
-and writes a timestamped integrity report. It never edits source code, deploys,
+It compiles the modules, runs unit tests, executes the public opportunity scan,
+and writes a timestamped health report. It never edits source code, deploys,
 contacts prospects, touches wallets, or submits transactions.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ REPORT_DIR = ROOT / "reports"
 REPORT_PATH = REPORT_DIR / "guardian-health.json"
 COMPILE_TARGETS = [
     "scanner.py", "proofflow.py", "intelligence.py", "ingest.py",
-    "proofflow_release.py", "guardian.py",
+    "proofflow_release.py", "rpc_verifier.py", "guardian.py",
 ]
 
 
@@ -52,36 +52,40 @@ def main() -> int:
     )
 
     scan_errors = []
+    scan_warnings = []
     scan_file = REPORT_DIR / "opportunities.json"
     if scan_file.exists():
         try:
-            scan_errors = json.loads(scan_file.read_text(encoding="utf-8")).get("errors", [])
+            scan_payload = json.loads(scan_file.read_text(encoding="utf-8"))
+            scan_errors = scan_payload.get("errors", [])
+            scan_warnings = scan_payload.get("warnings", [])
         except (OSError, json.JSONDecodeError, AttributeError):
             scan_errors = [{"error": "scanner output could not be parsed"}]
     else:
         scan_errors = [{"error": "scanner output file was not created"}]
 
-    # A process exit code of zero is not enough: source/API errors mean the scan is degraded.
     scanner_result["ok"] = bool(scanner_result.get("ok")) and not scan_errors
     scanner_result["source_error_count"] = len(scan_errors)
+    scanner_result["source_warning_count"] = len(scan_warnings)
     checks = [compile_result, tests_result, scanner_result]
     if not compile_result["ok"] or not tests_result["ok"]:
         overall = "FAIL"
-    elif not scanner_result["ok"] or scan_errors:
+    elif not scanner_result["ok"] or scan_warnings:
         overall = "DEGRADED"
     else:
         overall = "HEALTHY"
 
     payload = {
         "product": "AEGIS Guardian",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "overall_status": overall,
         "checks": checks,
         "opportunity_scan": {
             "output_exists": scan_file.exists(),
             "source_errors": scan_errors,
-            "warning": "Leads are unverified public GitHub issue matches, not customers or income.",
+            "source_warnings": scan_warnings,
+            "warning": "Leads are unverified opportunities, not customers or income.",
         },
         "safety": {
             "source_mutation": False,
@@ -89,7 +93,7 @@ def main() -> int:
             "outbound_contact": False,
             "wallet_or_transaction_access": False,
             "live_chain_monitoring": False,
-            "self_repair_scope": "diagnose, retry only through workflow reruns, and report; no autonomous source-code edits",
+            "self_repair_scope": "diagnose and report; no autonomous source-code edits",
         },
     }
     encoded = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"

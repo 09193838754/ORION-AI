@@ -69,3 +69,5 @@ Google Colab is manually launched and free sessions may disconnect; continuous 2
 ## Commercial pilot boundary
 
 A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
+
+Client-facing materials: [Paid pilot offer](docs/COMMERCIAL_PILOT.md) · [Pilot FAQ](docs/PILOT_FAQ.md) · [Introductory email](docs/OUTREACH_EMAIL.md).

@@ -1,5 +1,6 @@
 import unittest
 from proofflow import reconcile
+from intelligence import analyze
 
 
 def auth(**overrides):
@@ -58,6 +59,25 @@ class ProofFlowTests(unittest.TestCase):
     def test_failed_receipt_is_partial(self):
         report = reconcile([auth()], [receipt(success=False)])
         self.assertEqual(report["results"][0]["status"], "PARTIAL")
+
+    def test_each_missing_authorization_hash_is_retained(self):
+        report = reconcile([auth(tx_hash=""), auth(authorization_id="GOV-002", tx_hash=None)], [])
+        self.assertEqual(report["counts"]["NOT_EVALUABLE"], 2)
+        self.assertEqual({x["authorization_id"] for x in report["results"]}, {"GOV-001", "GOV-002"})
+
+    def test_missing_receipt_hash_is_added_to_human_review_queue(self):
+        report = analyze([auth()], [receipt(tx_hash="")])
+        self.assertEqual(report["input_summary"]["receipt_rows_missing_tx_hash"], 1)
+        self.assertEqual(report["triage_queue"][0]["status"], "ORPHAN_RECEIPT_NOT_EVALUABLE")
+        self.assertIsNone(report["triage_queue"][0]["tx_hash"])
+
+    def test_missing_receipt_preserves_original_source_row_number(self):
+        report = analyze([auth()], [receipt(), receipt(tx_hash="")])
+        self.assertEqual(report["triage_queue"][0]["source_row_number"], 2)
+
+    def test_missing_hash_rows_sort_with_missing_authorization_ids(self):
+        report = reconcile([auth(authorization_id=None, tx_hash=""), auth(tx_hash="")], [])
+        self.assertEqual(report["counts"]["NOT_EVALUABLE"], 2)
 
 
 if __name__ == "__main__":

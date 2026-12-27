@@ -28,6 +28,7 @@ def analyze(authorizations: list[dict[str, Any]],
     receipt_hashes = {str(r.get("tx_hash") or "").strip().lower()
                       for r in receipts if str(r.get("tx_hash") or "").strip()}
     orphan_hashes = sorted(receipt_hashes - auth_hashes)
+    missing_hash_receipts = [r for r in receipts if not str(r.get("tx_hash") or "").strip()]
 
     queue = []
     for item in base["results"]:
@@ -58,7 +59,18 @@ def analyze(authorizations: list[dict[str, Any]],
             "recommended_action": "Check whether the payment is unauthorized, omitted from the authorization export, or outside this reporting period.",
         })
 
-    queue.sort(key=lambda x: (-x["triage_score"], x["tx_hash"] or ""))
+    for index, _row in enumerate(missing_hash_receipts, start=1):
+        queue.append({
+            "priority": "REVIEW",
+            "triage_score": 55,
+            "tx_hash": None,
+            "status": "ORPHAN_RECEIPT_NOT_EVALUABLE",
+            "why": ["receipt row has no transaction hash and cannot be matched"],
+            "recommended_action": "Recover the transaction hash from the source receipt export; do not infer that payment did or did not occur.",
+            "source_row_number": index,
+        })
+
+    queue.sort(key=lambda x: (-x["triage_score"], x["tx_hash"] or "", x.get("source_row_number", 0)))
     total_auth = len(authorizations)
     verified = base["counts"]["VERIFIED"]
     data_quality = round(100 * verified / total_auth, 1) if total_auth else None
@@ -74,6 +86,7 @@ def analyze(authorizations: list[dict[str, Any]],
             "authorization_rows": total_auth,
             "receipt_rows": len(receipts),
             "orphan_receipt_hashes": len(orphan_hashes),
+            "receipt_rows_missing_tx_hash": len(missing_hash_receipts),
         },
         "reconciliation_counts": base["counts"],
         "verified_share_pct": data_quality,

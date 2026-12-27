@@ -66,3 +66,12 @@ A first evaluation can cover one reporting period, one network (initially Arbitr
 - The package generator and test coverage are in this branch.
 - GitHub Actions status must be checked in the Actions tab; a committed workflow is not evidence that CI passed.
 - No live-chain connector, hosted customer portal, independent security review, or 24/7 monitoring is claimed.
+
+
+## 3. Guardian — safe health supervisor
+
+The Guardian workflow compiles the modules, runs the unit tests, refreshes the bounded public opportunity scan, and uploads a timestamped health report. It reports `HEALTHY`, `DEGRADED`, or `FAIL`. Transient GitHub API errors receive bounded retries. Guardian does not rewrite source code, merge, deploy, contact prospects, or access wallets.
+
+The workflow has an hourly schedule, but GitHub scheduled workflows run only from the repository default branch. The schedule becomes active only after this branch is reviewed and merged into the default branch. Until then, it is not an active hourly service.
+
+See [Guardian operating model](docs/GUARDIAN_OPERATING_MODEL.md).

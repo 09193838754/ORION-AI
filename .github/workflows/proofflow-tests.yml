@@ -5,6 +5,8 @@ on:
   pull_request:
     branches:
       - main
+      - fix/aegis-proof-flow-clean-rebase-20261227
+      - feature/aegis-lostasset-intelligence-mvp
     paths:
       - 'scanner.py'
       - 'guardian.py'
@@ -14,6 +16,8 @@ on:
       - 'proofflow_release.py'
       - 'rpc_verifier.py'
       - 'rpc_dual_verifier.py'
+      - 'lostasset_intelligence.py'
+      - 'token_registry_import.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
   push:
@@ -51,6 +55,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
       - name: Run Guardian health and opportunity scan
         env:
           GITHUB_TOKEN: ${{ github.token }}

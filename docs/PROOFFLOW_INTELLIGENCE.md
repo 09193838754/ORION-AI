@@ -5,11 +5,11 @@ An explainable decision-support layer now wraps the ProofFlow reconciliation eng
 
 ## Run
 ```bash
-python intelligence.py --authorizations authorizations.csv --receipts receipts.csv --out proofflow-intelligence.json
+python intelligence.py --authorizations examples/demo_authorizations.csv --receipts examples/demo_receipts.csv --out proofflow-intelligence.json
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-## Decision logic
+The files under `examples/` are synthetic fixtures only. Their transaction hashes and addresses are invented and must never be treated as on-chain evidence.\n\n## Decision logic
 - VERIFIED: supplied authorization and receipt fields match under the existing ProofFlow rules.
 - PARTIAL / AMBIGUOUS / UNKNOWN / NOT_EVALUABLE: retained as exceptions.
 - ORPHAN_RECEIPT: a supplied receipt hash has no matching authorization hash.

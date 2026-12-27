@@ -44,3 +44,37 @@ python lostasset_intelligence.py --rpc-url https://YOUR-READ-ONLY-EVM-RPC --chai
 ```
 
 Limits: at most 2,000 blocks per run and 10 token contracts. Only the selected ERC-20 contracts are scanned; native assets, internal calls, bridges, and unknown tokens are outside scope. One RPC provider is used. No keys, wallet connection, signing, sweeping, or transaction submission.
+
+
+## Bounded multi-network mode (experimental)
+
+An operator may define up to five EVM networks in a JSON configuration. Each network entry must supply a unique `chain_id`, an HTTPS `rpc_url`, a bounded `from_block` / `to_block` range, and 1–10 explicit ERC-20 `token_addresses`. The 2,000-block limit applies separately to every network. A failed network is reported separately; the report intentionally omits RPC URLs because endpoint paths may contain credentials.
+
+Example `networks.json` (replace all placeholders with independently verified values; do not commit provider credentials):
+```json
+{
+  "networks": [
+    {
+      "chain_id": 42161,
+      "rpc_url": "https://YOUR-ARBITRUM-READ-ONLY-RPC",
+      "from_block": 500000000,
+      "to_block": 500000050,
+      "token_addresses": ["0xYOUR_VERIFIED_TOKEN_ADDRESS"]
+    },
+    {
+      "chain_id": 137,
+      "rpc_url": "https://YOUR-POLYGON-READ-ONLY-RPC",
+      "from_block": 65000000,
+      "to_block": 65000050,
+      "token_addresses": ["0xYOUR_VERIFIED_TOKEN_ADDRESS"]
+    }
+  ]
+}
+```
+
+Run:
+```bash
+python lostasset_intelligence.py --network-config networks.json --out multi-network-report.json
+```
+
+This is orchestration of small, operator-defined scans, not automatic network/token discovery or a complete cross-chain indexer. Use public, read-only endpoints; independently verify chain IDs and token contracts before scanning. The output remains investigative evidence only and cannot establish ownership, abandonment, recoverability, or company entitlement.

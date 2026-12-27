@@ -28,7 +28,7 @@ def analyze(authorizations: list[dict[str, Any]],
     receipt_hashes = {str(r.get("tx_hash") or "").strip().lower()
                       for r in receipts if str(r.get("tx_hash") or "").strip()}
     orphan_hashes = sorted(receipt_hashes - auth_hashes)
-    missing_hash_receipts = [r for r in receipts if not str(r.get("tx_hash") or "").strip()]
+    missing_hash_receipts = [(index, r) for index, r in enumerate(receipts, start=1)\n                             if not str(r.get("tx_hash") or "").strip()]
 
     queue = []
     for item in base["results"]:
@@ -59,7 +59,7 @@ def analyze(authorizations: list[dict[str, Any]],
             "recommended_action": "Check whether the payment is unauthorized, omitted from the authorization export, or outside this reporting period.",
         })
 
-    for index, _row in enumerate(missing_hash_receipts, start=1):
+    for source_row_number, _row in missing_hash_receipts:
         queue.append({
             "priority": "REVIEW",
             "triage_score": 55,
@@ -67,7 +67,7 @@ def analyze(authorizations: list[dict[str, Any]],
             "status": "ORPHAN_RECEIPT_NOT_EVALUABLE",
             "why": ["receipt row has no transaction hash and cannot be matched"],
             "recommended_action": "Recover the transaction hash from the source receipt export; do not infer that payment did or did not occur.",
-            "source_row_number": index,
+            "source_row_number": source_row_number,
         })
 
     queue.sort(key=lambda x: (-x["triage_score"], x["tx_hash"] or "", x.get("source_row_number", 0)))

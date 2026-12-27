@@ -64,6 +64,35 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         result = analyze_candidate(CANDIDATE, "https://rpc.example")
         self.assertEqual(result["reason"], "NO_EXACT_ERC20_TRANSFER_MATCH")
 
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_bounded_discovery_flags_contract_recipient_as_review_only(self, rpc):
+        topic_to = "0x" + RECIPIENT[2:].rjust(64, "0")
+        event = {
+            "topics": [TRANSFER_TOPIC, "0x" + FROM[2:].rjust(64, "0"), topic_to],
+            "data": hex(2500000), "transactionHash": TX,
+            "blockNumber": "0x65", "logIndex": "0x0",
+        }
+        rpc.side_effect = ["0xa4b1", [event], "0x60006000"]
+        from lostasset_intelligence import discover_contract_receipts
+        result = discover_contract_receipts("https://rpc.example", 42161, 100, 110, [TOKEN])
+        self.assertEqual(len(result["candidate_leads"]), 1)
+        lead = result["candidate_leads"][0]
+        self.assertEqual(lead["status"], "CONTRACT_RECIPIENT_REVIEW_LEAD")
+        self.assertFalse(lead["ownership_proven"])
+        self.assertFalse(lead["recoverability_proven"])
+        self.assertFalse(lead["company_entitlement_proven"])
+
+    def test_bounded_discovery_rejects_too_wide_range(self):
+        from lostasset_intelligence import discover_contract_receipts
+        with self.assertRaises(CandidateError):
+            discover_contract_receipts("https://rpc.example", 42161, 0, 2000, [TOKEN])
+
+    def test_bounded_discovery_rejects_http_rpc(self):
+        from lostasset_intelligence import discover_contract_receipts
+        with self.assertRaises(CandidateError):
+            discover_contract_receipts("http://rpc.example", 42161, 1, 2, [TOKEN])
+
     def test_rejects_non_https_endpoint(self):
         with self.assertRaises(CandidateError):
             analyze_candidate(CANDIDATE, "http://rpc.example")

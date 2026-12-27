@@ -82,6 +82,8 @@ def load_rows(path: str | Path, kind: str) -> list[dict[str, Any]]:
         raise ValueError(f"{kind} input is malformed or has invalid encoding") from exc
 
     for index, row in enumerate(rows, start=1):
+        if None in row:
+            raise ValueError(f"{kind} row {index} has more CSV values than header columns")
         missing_values = [field for field in required if field not in row or row[field] is None]
         if missing_values:
             raise ValueError(f"{kind} row {index} missing fields: {', '.join(missing_values)}")

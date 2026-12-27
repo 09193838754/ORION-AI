@@ -51,15 +51,15 @@ def _topic_address(address: str) -> str:
     return "0x" + address[2:].lower().rjust(64, "0")
 
 
-def verify_receipts(receipts: list[dict], rpc_url: str, call=rpc_call) -> dict:
-    """Verify supplied ERC-20 receipt claims against Arbitrum One JSON-RPC."""
+def verify_receipts(receipts: list[dict], rpc_url: str, call=rpc_call, expected_chain_id: int = CHAIN_ID) -> dict:
+    """Verify supplied ERC-20 receipt claims against a configured EVM JSON-RPC network."""
     chain_hex = call(rpc_url, "eth_chainId", [])
     try:
         actual_chain = int(chain_hex, 16)
     except (TypeError, ValueError):
         raise RPCError("RPC returned an invalid chain ID")
-    if actual_chain != CHAIN_ID:
-        raise RPCError(f"Wrong network: expected chain ID {CHAIN_ID}, received {actual_chain}")
+    if actual_chain != expected_chain_id:
+        raise RPCError(f"Wrong network: expected chain ID {expected_chain_id}, received {actual_chain}")
 
     results = []
     for row in receipts:
@@ -68,7 +68,7 @@ def verify_receipts(receipts: list[dict], rpc_url: str, call=rpc_call) -> dict:
         recipient = str(row.get("recipient") or "")
         amount_raw = str(row.get("amount_raw") or "")
         item = {"tx_hash": tx_hash or None, "status": "NOT_EVALUABLE", "evidence": [],
-                "network": "Arbitrum One", "chain_id": CHAIN_ID}
+                "network": ("Arbitrum One" if expected_chain_id == CHAIN_ID else f"EVM chain {expected_chain_id}"), "chain_id": expected_chain_id}
         if not HEX_TX.fullmatch(tx_hash) or not HEX_ADDRESS.fullmatch(token) or not HEX_ADDRESS.fullmatch(recipient):
             item["evidence"].append("invalid transaction hash, token address, or recipient format")
             results.append(item)
@@ -136,8 +136,8 @@ def verify_receipts(receipts: list[dict], rpc_url: str, call=rpc_call) -> dict:
         "product": "AEGIS ProofFlow On-chain Verifier",
         "version": "1.0.0",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "network": "Arbitrum One",
-        "chain_id": CHAIN_ID,
+        "network": ("Arbitrum One" if expected_chain_id == CHAIN_ID else f"EVM chain {expected_chain_id}"),
+        "chain_id": expected_chain_id,
         "verification_method": "eth_chainId + eth_getTransactionReceipt + ERC-20 Transfer log matching",
         "read_only": True,
         "transaction_submitted": False,
@@ -158,14 +158,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipts", required=True, help="JSON array of sanitized receipt claims")
     parser.add_argument("--rpc-url", default="https://arb1.arbitrum.io/rpc",
-                        help="HTTPS Arbitrum One JSON-RPC endpoint")
+                        help="HTTPS JSON-RPC endpoint for the selected EVM network")
+    parser.add_argument("--chain-id", type=int, default=CHAIN_ID,
+                        help="Expected EVM chain ID (default: 42161 / Arbitrum One)")
     parser.add_argument("--out", default="onchain-verification.json")
     args = parser.parse_args()
     rows = json.loads(Path(args.receipts).read_text(encoding="utf-8"))
     if not isinstance(rows, list):
         parser.error("--receipts must contain a JSON array")
+    if args.chain_id <= 0:
+        parser.error("--chain-id must be a positive integer")
     try:
-        report = verify_receipts(rows, args.rpc_url)
+        report = verify_receipts(rows, args.rpc_url, expected_chain_id=args.chain_id)
     except RPCError as exc:
         parser.error(str(exc))
     Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

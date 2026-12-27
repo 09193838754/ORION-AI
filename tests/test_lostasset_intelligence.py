@@ -176,13 +176,33 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         }], "networks": [item]})
         self.assertEqual(result["network_results"][0]["status"], "SCAN_BLOCKED_UNREGISTERED_TOKEN")
 
+    def test_token_registry_rejects_unapproved_token(self):
+        from lostasset_intelligence import validate_token_registry
+        with self.assertRaises(CandidateError):
+            validate_token_registry({"token_registry": [{
+                "chain_id": 42161, "address": TOKEN, "symbol": "TEST",
+                "decimals": 6, "source_url": "https://tokens.example/list",
+                "checked_on": "2026-12-28", "approved": False,
+                "source_sha256": "a" * 64
+            }]})
+
+    def test_token_registry_rejects_invalid_source_digest(self):
+        from lostasset_intelligence import validate_token_registry
+        with self.assertRaises(CandidateError):
+            validate_token_registry({"token_registry": [{
+                "chain_id": 42161, "address": TOKEN, "symbol": "TEST",
+                "decimals": 6, "source_url": "https://tokens.example/list",
+                "checked_on": "2026-12-28", "approved": True,
+                "source_sha256": "not-a-digest"
+            }]})
+
     def test_token_registry_rejects_non_https_source(self):
         from lostasset_intelligence import validate_token_registry
         with self.assertRaises(CandidateError):
             validate_token_registry({"token_registry": [{
                 "chain_id": 42161, "address": TOKEN, "symbol": "TEST",
                 "decimals": 6, "source_url": "http://tokens.example/list",
-                "checked_on": "2026-12-28"
+                "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64
             }]})
 
     def test_bounded_discovery_rejects_too_wide_range(self):

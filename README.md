@@ -100,3 +100,10 @@ Example:
 python lostasset_intelligence.py --rpc-url https://YOUR-READ-ONLY-EVM-RPC --chain-id 42161 --token-address 0xYOUR_TOKEN --scan-from-block 500000000 --scan-to-block 500000100 --out discovery-report.json
 ```
 Repeat `--token-address` for up to 10 token contracts. Use small ranges and respect provider rate limits. The scan is not a full-chain or all-token indexer.
+
+
+Multi-network bounded mode (up to 5 operator-configured EVM networks):
+```bash
+python lostasset_intelligence.py --network-config networks.json --out multi-network-report.json
+```
+Each network has its own HTTPS read-only RPC, verified chain ID, explicit token list and maximum 2,000-block range. See [Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md). This is not a full-chain indexer and does not infer ownership or authorize asset transfers.

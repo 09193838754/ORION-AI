@@ -149,7 +149,7 @@ class LostAssetIntelligenceTests(unittest.TestCase):
                 "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
         registry = [{"chain_id": 42161, "address": TOKEN, "symbol": "TEST",
                      "decimals": 6, "source_url": "https://tokens.example/list",
-                     "checked_on": "2026-12-28"}]
+                     "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64}]
         with self.assertRaises(CandidateError):
             scan_network_config({"token_registry": registry, "networks": [item, dict(item)]})
 
@@ -172,7 +172,7 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         result = scan_network_config({"token_registry": [{
             "chain_id": 42161, "address": "0x" + "e" * 40, "symbol": "OTHER",
             "decimals": 18, "source_url": "https://tokens.example/list",
-            "checked_on": "2026-12-28"
+            "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64
         }], "networks": [item]})
         self.assertEqual(result["network_results"][0]["status"], "SCAN_BLOCKED_UNREGISTERED_TOKEN")
 

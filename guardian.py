@@ -61,6 +61,9 @@ def main() -> int:
     else:
         scan_errors = [{"error": "scanner output file was not created"}]
 
+    # A process exit code of zero is not enough: source/API errors mean the scan is degraded.
+    scanner_result["ok"] = bool(scanner_result.get("ok")) and not scan_errors
+    scanner_result["source_error_count"] = len(scan_errors)
     checks = [compile_result, tests_result, scanner_result]
     if not compile_result["ok"] or not tests_result["ok"]:
         overall = "FAIL"

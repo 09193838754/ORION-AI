@@ -34,8 +34,11 @@ def fetch(query: str, token: str | None) -> list[dict]:
             return payload.get("items", [])
         except HTTPError as exc:
             last_error = exc
-            # Retry only transient/rate-limit responses; do not loop on bad queries or auth errors.
-            if exc.code not in {403, 429, 500, 502, 503, 504} or attempt == 2:
+            # GitHub search quota exhaustion is account/IP-wide: stop immediately.
+            if exc.code == 403 and ("rate limit" in str(exc).lower() or exc.headers.get("X-RateLimit-Remaining") == "0"):
+                raise
+            # Retry only transient server responses; do not waste quota retrying 403/429.
+            if exc.code not in {500, 502, 503, 504} or attempt == 2:
                 raise
             retry_after = exc.headers.get("Retry-After")
             delay = min(int(retry_after), 10) if retry_after and retry_after.isdigit() else 2 ** attempt
@@ -104,6 +107,9 @@ def main() -> int:
                 }
         except (HTTPError, URLError, TimeoutError, ValueError) as exc:
             errors.append({"query": query, "error": str(exc)})
+            if isinstance(exc, HTTPError) and exc.code in {403, 429}:
+                # A shared search quota has been exhausted; further queries cannot help.
+                break
         time.sleep(1)
     items = sorted(found.values(), key=lambda x: (x["evidence_score_0_to_5"], x["updated_at"] or ""), reverse=True)
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
@@ -112,6 +118,8 @@ def main() -> int:
         "generated_at": now.isoformat(), "scope": "public GitHub issues; blockchain/Web3 bounty, reward and grant keywords",
         "coverage_warning": "Not all blockchains or opportunity types are covered. Results are unverified leads, not confirmed income.",
         "queries": QUERIES, "count": len(items), "errors": errors, "opportunities": items,
+        "authentication": "token" if token else "anonymous",
+        "rate_limit_policy": "stop remaining queries immediately after a 403/429 quota response",
     }
     (out / "opportunities.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = [

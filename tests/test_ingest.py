@@ -87,8 +87,8 @@ class IngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = self._write(
                 tmp, "extra-values.csv",
-                "authorization_id,tx_hash,chain_id,token_address,recipient,amount_raw\\n"
-                "A1,0xabc,42161,0xt,0xr,42,unexpected\\n"
+                "authorization_id,tx_hash,chain_id,token_address,recipient,amount_raw\n"
+                "A1,0xabc,42161,0xt,0xr,42,unexpected\n"
             )
             with self.assertRaisesRegex(ValueError, "more CSV values than header columns"):
                 load_rows(path, "authorizations")

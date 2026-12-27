@@ -1,6 +1,6 @@
 # AEGIS — Blockchain Opportunity Radar + ProofFlow
 
-AEGIS is a small, read-only toolkit with two distinct capabilities. It is an early-stage MVP, not a production blockchain network or a 24/7 hosted service.
+AEGIS is a read-only blockchain evidence and opportunity-intelligence toolkit. It is an early-stage MVP, not an independent blockchain network or a hosted 24/7 service.
 
 ## 1. OmniScan — public opportunity research
 
@@ -11,7 +11,7 @@ Run:
 python scanner.py --out reports
 ```
 
-A lead is not proof of funding, eligibility, or payment. Verify the sponsor, official terms, deadline, acceptance criteria, eligibility, and payout method before doing work. Coverage is public GitHub issue data; it does not scan every chain, airdrop, or DeFi protocol.
+A lead is not proof of funding, eligibility, or payment. Verify the sponsor, official terms, deadline, acceptance criteria, eligibility, and payout method before doing work. Coverage is partial public-feed coverage; it does not scan every chain, airdrop, or DeFi protocol.
 
 ## 2. ProofFlow — DAO payment evidence reconciliation
 
@@ -25,53 +25,44 @@ python proofflow_release.py \
   --out-dir aegis-proof-package
 ```
 
-The output directory contains:
-- `report.json` — machine-readable reconciliation and review queue.
-- `report.md` — customer-readable workpaper with outcome counts, exceptions, source-file hashes, and limitations.
-- `SHA256SUMS.txt` — checksums for the two report files.
+The output contains `report.json`, `report.md`, and `SHA256SUMS.txt`.
 
-Run the full test suite:
+## 3. On-chain Verifier — independent Arbitrum One receipt check
+
+The new read-only verifier checks a supplied ERC-20 payment claim against an Arbitrum One JSON-RPC endpoint. It confirms the network chain ID, retrieves the transaction receipt, checks successful execution, and searches the receipt logs for an exact token-contract / recipient / raw-amount Transfer event.
+
+Input JSON is an array of records with `tx_hash`, `token_address`, `recipient`, and `amount_raw`:
 ```bash
-python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py
-python -m unittest discover -s tests -v
+python rpc_verifier.py --receipts receipts.json --out onchain-verification.json
 ```
 
-## ProofFlow input format
+The default endpoint is the public Arbitrum One RPC at `https://arb1.arbitrum.io/rpc`. An alternative HTTPS endpoint can be passed with `--rpc-url`. Do not put credentials in the URL. The verifier never requests wallet access or signs/submits transactions.
 
-Authorization CSV columns:
-`authorization_id,tx_hash,chain_id,token_address,recipient,amount_raw`
+Possible outcomes include `VERIFIED_ONCHAIN`, `MISMATCH_ONCHAIN`, `FAILED_ONCHAIN`, `UNKNOWN`, `RPC_ERROR`, and `NOT_EVALUABLE`. A successful transfer event proves only that the specified ERC-20 transfer appears in the returned receipt; it does not prove DAO authorization, payer identity, or legal entitlement. RPC results should be cross-checked with an independent provider for high-value cases. Native-asset transfers and internal calls are not evaluated.
 
-Receipt CSV columns:
-`tx_hash,chain_id,token_address,recipient,amount_raw,block_number,success`
+## 4. Guardian — safe health supervisor
 
-JSON inputs must be arrays of objects with the same fields. Use raw integer token amounts. Receipt success accepts true/false booleans or unambiguous true/false strings.
+Guardian compiles all modules, runs unit tests, refreshes the bounded opportunity scan, and writes `reports/guardian-health.json`. It marks the scan degraded when feeds report errors or warnings. It does not repair source code, merge, deploy, contact prospects, or access wallets.
+
+Run:
+```bash
+python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py rpc_verifier.py guardian.py
+python -m unittest discover -s tests -v
+python guardian.py
+```
+
+Google Colab is manually launched and free sessions may disconnect; continuous 24/7 monitoring is not guaranteed.
 
 ## Safety and evidence limits
 
 - Read-only. No wallet connection, custody, signing, transaction submission, bridging, or asset movement.
-- No RPC or explorer retrieval is performed; supplied receipt data is not independently verified by this MVP.
-- VERIFIED means only that supplied fields agree under deterministic comparison rules. It does not prove that governance approval was legitimate.
-- UNKNOWN is not proof of non-payment. ORPHAN_RECEIPT is an exception for human review, not proof of misconduct.
-- Triage scores are review priorities, not fraud probabilities.
+- ProofFlow's original CSV reconciliation is not live-chain verification; use the separate On-chain Verifier for ERC-20 receipt checks.
+- `VERIFIED` in the original ProofFlow means supplied fields agree under deterministic comparison; it does not prove governance approval was legitimate.
+- An on-chain transfer match is not proof that the transfer was authorized.
+- `UNKNOWN` is not proof of non-payment. Exceptions are review items, not proof of misconduct.
 - Not an audit opinion, legal/accounting/tax advice, security certification, or fraud guarantee.
 - Use synthetic/public or sanitized data only. Never provide private keys, seed phrases, passwords, or personal data.
 
 ## Commercial pilot boundary
 
-A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns the report package. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
-
-## Current release status
-
-- Development branch: `feature/proofflow-evidence-mvp`
-- The package generator and test coverage are in this branch.
-- GitHub Actions status must be checked in the Actions tab; a committed workflow is not evidence that CI passed.
-- No live-chain connector, hosted customer portal, independent security review, or 24/7 monitoring is claimed.
-
-
-## 3. Guardian — safe health supervisor
-
-The Guardian runner compiles the modules, runs the unit tests, refreshes the bounded multi-source public opportunity scan, and writes a timestamped health report. It reports `HEALTHY`, `DEGRADED`, or `FAIL`; source/API errors mark the scanner check as degraded even when the process exits with code zero. GitHub search quota exhaustion stops remaining queries immediately. In Google Colab, an optional `GITHUB_TOKEN` may be supplied through Colab Secrets (never hard-code it). Guardian does not rewrite source code, merge, deploy, contact prospects, or access wallets.
-
-The GitHub workflow has an hourly schedule, but scheduled runs depend on GitHub Actions and the repository default branch. The Colab notebook is manually launched and is not a 24/7 service; free sessions may disconnect.
-
-See [Guardian operating model](docs/GUARDIAN_OPERATING_MODEL.md).
+A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.

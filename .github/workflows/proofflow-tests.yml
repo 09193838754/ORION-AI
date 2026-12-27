@@ -9,6 +9,7 @@ on:
       - 'proofflow.py'
       - 'intelligence.py'
       - 'ingest.py'
+      - 'proofflow_release.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
 
@@ -25,6 +26,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile
-        run: python -m py_compile proofflow.py intelligence.py ingest.py
+        run: python -m py_compile proofflow.py intelligence.py ingest.py proofflow_release.py
       - name: Run test suite
         run: python -m unittest discover -s tests -v

@@ -11,7 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from proofflow import reconcile\nfrom ingest import load_rows
+from proofflow import reconcile
+from ingest import load_rows
 
 
 SEVERITY = {"VERIFIED": 0, "UNKNOWN": 35, "PARTIAL": 65,

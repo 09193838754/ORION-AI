@@ -18,6 +18,7 @@ on:
     branches:
       - main
       - feature/proofflow-evidence-mvp
+      - fix/missing-tx-hash-triage-20261227
     paths:
       - 'scanner.py'
       - 'guardian.py'

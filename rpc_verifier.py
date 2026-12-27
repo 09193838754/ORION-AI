@@ -157,8 +157,13 @@ def verify_receipts(
 
             recipient_topic = _topic_address(recipient)
             sender_topic = _topic_address(expected_sender) if expected_sender else None
+            logs = receipt.get("logs")
+            if not isinstance(logs, list):
+                raise RPCError("RPC receipt logs field is malformed")
             matched = []
-            for log in receipt.get("logs", []):
+            for log in logs:
+                if not isinstance(log, dict):
+                    continue
                 topics = log.get("topics") or []
                 if (str(log.get("address", "")).lower() != token.lower()
                         or len(topics) < 3

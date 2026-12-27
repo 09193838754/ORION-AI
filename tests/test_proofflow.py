@@ -71,6 +71,14 @@ class ProofFlowTests(unittest.TestCase):
         self.assertEqual(report["triage_queue"][0]["status"], "ORPHAN_RECEIPT_NOT_EVALUABLE")
         self.assertIsNone(report["triage_queue"][0]["tx_hash"])
 
+    def test_missing_receipt_preserves_original_source_row_number(self):
+        report = analyze([auth()], [receipt(), receipt(tx_hash="")])
+        self.assertEqual(report["triage_queue"][0]["source_row_number"], 2)
+
+    def test_missing_hash_rows_sort_with_missing_authorization_ids(self):
+        report = reconcile([auth(authorization_id=None, tx_hash=""), auth(tx_hash="")], [])
+        self.assertEqual(report["counts"]["NOT_EVALUABLE"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,8 @@ on:
       - 'intelligence.py'
       - 'ingest.py'
       - 'proofflow_release.py'
+      - 'rpc_verifier.py'
+      - 'rpc_dual_verifier.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
   push:

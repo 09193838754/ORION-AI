@@ -1,6 +1,6 @@
 # AEGIS ProofFlow — Paid DAO Treasury Evidence Pilot
 
-**Product status:** early-stage, supervised MVP; not a hosted service or independent audit.  
+**Product status:** early-stage, supervised MVP; release validation is pending, so paid-pilot intake is not yet open. Not a hosted service or independent audit.  
 **Initial network:** Arbitrum One (chain ID 42161).  
 **Operating mode:** read-only; no wallet custody, signing, transaction submission, bridging, or asset movement.
 
@@ -55,7 +55,7 @@ Raw integer token amounts are required. The exact field mapping is agreed before
 
 ## Commercial terms
 
-This is intended as a **paid, fixed-scope pilot**. The fee is quoted after the fit check and recorded in writing before client data is accepted. Payment is requested in **USDC on a mutually agreed supported network**. No price is represented as approved or market-validated in this document. Payment instructions are provided only after the scope and quote are accepted.
+After release validation, this may be offered as a **paid, fixed-scope pilot**. The fee is quoted after the fit check and recorded in writing before client data is accepted. Payment is requested in **USDC on a mutually agreed supported network**. No price is represented as approved or market-validated in this document. Payment instructions are provided only after the scope and quote are accepted.
 
 No work on customer data begins until scope, fee, payment, and data-handling terms are agreed in writing. The pilot is manually supervised; no 24/7 availability or delivery SLA is offered.
 

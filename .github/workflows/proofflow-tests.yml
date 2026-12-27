@@ -7,7 +7,8 @@ on:
       - feature/proofflow-evidence-mvp
     paths:
       - 'proofflow.py'
-      - 'intelligence.py'\n      - 'ingest.py'
+      - 'intelligence.py'
+      - 'ingest.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
 

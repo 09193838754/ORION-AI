@@ -32,3 +32,15 @@ Private-key discovery, seed phrase guessing, exploiting dormant contracts, takin
 
 ## Validation status
 Design specification only until the code, tests, and live read-only RPC behavior have been independently validated. No customer, recovered asset, or revenue is claimed.
+
+
+## Bounded contract-recipient discovery
+
+The experimental discovery mode scans only operator-selected ERC-20 contracts over a maximum 2,000-block interval. It queries `eth_getLogs` for Transfer events and checks recipient bytecode with `eth_getCode` at the event block. Contract recipients are review leads only: contracts often hold legitimate user funds, so this signal is not proof of a stuck asset, abandonment, recoverability, ownership, or company entitlement.
+
+Example:
+```bash
+python lostasset_intelligence.py --rpc-url https://YOUR-READ-ONLY-EVM-RPC --chain-id 42161 --token-address 0xYOUR_TOKEN --scan-from-block 500000000 --scan-to-block 500000100 --out discovery-report.json
+```
+
+Limits: at most 2,000 blocks per run and 10 token contracts. Only the selected ERC-20 contracts are scanned; native assets, internal calls, bridges, and unknown tokens are outside scope. One RPC provider is used. No keys, wallet connection, signing, sweeping, or transaction submission.

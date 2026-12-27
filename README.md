@@ -70,8 +70,8 @@ A first evaluation can cover one reporting period, one network (initially Arbitr
 
 ## 3. Guardian — safe health supervisor
 
-The Guardian workflow compiles the modules, runs the unit tests, refreshes the bounded public opportunity scan, and uploads a timestamped health report. It reports `HEALTHY`, `DEGRADED`, or `FAIL`. Transient GitHub API errors receive bounded retries. Guardian does not rewrite source code, merge, deploy, contact prospects, or access wallets.
+The Guardian runner compiles the modules, runs the unit tests, refreshes the bounded public opportunity scan, and writes a timestamped health report. It reports `HEALTHY`, `DEGRADED`, or `FAIL`; source/API errors mark the scanner check as degraded even when the process exits with code zero. GitHub search quota exhaustion stops remaining queries immediately. In Google Colab, an optional `GITHUB_TOKEN` may be supplied through Colab Secrets (never hard-code it). Guardian does not rewrite source code, merge, deploy, contact prospects, or access wallets.
 
-The workflow has an hourly schedule, but GitHub scheduled workflows run only from the repository default branch. The schedule becomes active only after this branch is reviewed and merged into the default branch. Until then, it is not an active hourly service.
+The GitHub workflow has an hourly schedule, but scheduled runs depend on GitHub Actions and the repository default branch. The Colab notebook is manually launched and is not a 24/7 service; free sessions may disconnect.
 
 See [Guardian operating model](docs/GUARDIAN_OPERATING_MODEL.md).

@@ -34,6 +34,8 @@ on:
       - 'proofflow_release.py'
       - 'rpc_verifier.py'
       - 'rpc_dual_verifier.py'
+      - 'lostasset_intelligence.py'
+      - 'token_registry_import.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
   schedule:

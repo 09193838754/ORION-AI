@@ -1,39 +1,68 @@
-# AEGIS OmniScan — Blockchain Opportunity Radar
+# AEGIS — Blockchain Opportunity Radar + ProofFlow
 
-AEGIS OmniScan is a research-only opportunity discovery MVP. It searches public GitHub issues for blockchain/Web3 bounty, reward and grant work, ranks leads using transparent evidence rules, and exports a timestamped JSON + Markdown report.
+AEGIS is a small, read-only toolkit with two distinct capabilities. It is an early-stage MVP, not a production blockchain network or a 24/7 hosted service.
 
-## What it does
-- Searches public GitHub issue data across eight query families: blockchain/Web3 bounties, grants, bug bounties, smart-contract audit contests, retroactive grants, hackathon prizes and ecosystem grants.
-- Deduplicates by issue URL and filters out closed items.
-- Extracts stated reward amounts when explicitly present; it never invents a payout.
-- Scores evidence quality and freshness, not probability of profit.
-- Produces a report artifact for manual review.
+## 1. OmniScan — public opportunity research
 
-## What it does NOT do
-- It does not trade, connect to wallets, sign transactions, move funds, or guarantee income.
-- A GitHub issue is a lead, not proof that a bounty is funded or payable. Verify sponsor, terms, eligibility, deadline, acceptance criteria and payment method on the original project page before spending time or money.
-- This MVP does not scan every chain or every airdrop/DeFi protocol. Initial coverage is public GitHub bounty/grant work only.
+OmniScan searches public GitHub issues for blockchain/Web3 bounty, grant, bug-bounty, audit-contest, retroactive-grant and hackathon opportunities. It deduplicates leads, filters closed issues, extracts only explicitly stated rewards, and ranks evidence quality and freshness.
 
-## Automated runs
-The workflow is configured for a six-hour schedule and manual dispatch, but the linked GitHub account currently displays an account-level Actions-disabled message. Therefore automated runs are NOT confirmed and should be treated as unavailable until GitHub restores Actions. This is not a 24/7 service.
-
-## Run from Android using Google Colab
-1. Open the notebook: https://github.com/09193838754/ORION-AI/blob/main/notebooks/AEGIS_OmniScan_Manual_Run.ipynb
-2. Choose **Open in Colab** (or open the notebook in Colab using its GitHub URL).
-3. Run the cells in order. The notebook downloads the public scanner source, executes it, and offers the JSON and Markdown reports for download.
-4. This is a manual scan, not background or scheduled monitoring.
-
-## Run locally
+Run:
 ```bash
 python scanner.py --out reports
 ```
 
-The scanner uses only Python's standard library. Set `GITHUB_TOKEN` to increase API rate limits. Never commit tokens or wallet secrets.
+A lead is not proof of funding, eligibility, or payment. Verify the sponsor, official terms, deadline, acceptance criteria, eligibility, and payout method before doing work. Coverage is public GitHub issue data; it does not scan every chain, airdrop, or DeFi protocol.
 
-## Reports
-Each run creates:
-- `opportunities.json` — machine-readable leads with source URLs and evidence notes.
-- `report.md` — human-readable Persian summary.
+## 2. ProofFlow — DAO payment evidence reconciliation
 
-## Commercial direction
-The first potential paid product is a verified opportunity research brief for Web3 teams and independent builders. Customer leads and sales are not yet integrated; no customer or revenue is claimed by this repository.
+ProofFlow compares sanitized, operator-supplied authorization and receipt exports. It flags exact matches, mismatches, duplicates, missing receipts, and receipts without a matching authorization. The triage layer is deterministic and explainable.
+
+Create a complete JSON + Markdown report package:
+```bash
+python proofflow_release.py \
+  --authorizations examples/proofflow_authorizations.csv \
+  --receipts examples/proofflow_receipts.csv \
+  --out-dir aegis-proof-package
+```
+
+The output directory contains:
+- `report.json` — machine-readable reconciliation and review queue.
+- `report.md` — customer-readable workpaper with outcome counts, exceptions, source-file hashes, and limitations.
+- `SHA256SUMS.txt` — checksums for the two report files.
+
+Run the full test suite:
+```bash
+python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py
+python -m unittest discover -s tests -v
+```
+
+## ProofFlow input format
+
+Authorization CSV columns:
+`authorization_id,tx_hash,chain_id,token_address,recipient,amount_raw`
+
+Receipt CSV columns:
+`tx_hash,chain_id,token_address,recipient,amount_raw,block_number,success`
+
+JSON inputs must be arrays of objects with the same fields. Use raw integer token amounts. Receipt success accepts true/false booleans or unambiguous true/false strings.
+
+## Safety and evidence limits
+
+- Read-only. No wallet connection, custody, signing, transaction submission, bridging, or asset movement.
+- No RPC or explorer retrieval is performed; supplied receipt data is not independently verified by this MVP.
+- VERIFIED means only that supplied fields agree under deterministic comparison rules. It does not prove that governance approval was legitimate.
+- UNKNOWN is not proof of non-payment. ORPHAN_RECEIPT is an exception for human review, not proof of misconduct.
+- Triage scores are review priorities, not fraud probabilities.
+- Not an audit opinion, legal/accounting/tax advice, security certification, or fraud guarantee.
+- Use synthetic/public or sanitized data only. Never provide private keys, seed phrases, passwords, or personal data.
+
+## Commercial pilot boundary
+
+A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns the report package. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
+
+## Current release status
+
+- Development branch: `feature/proofflow-evidence-mvp`
+- The package generator and test coverage are in this branch.
+- GitHub Actions status must be checked in the Actions tab; a committed workflow is not evidence that CI passed.
+- No live-chain connector, hosted customer portal, independent security review, or 24/7 monitoring is claimed.

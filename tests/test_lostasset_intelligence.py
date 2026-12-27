@@ -69,8 +69,9 @@ class LostAssetIntelligenceTests(unittest.TestCase):
     def test_bounded_discovery_flags_contract_recipient_as_review_only(self, rpc):
         topic_to = "0x" + RECIPIENT[2:].rjust(64, "0")
         event = {
+            "address": TOKEN,
             "topics": [TRANSFER_TOPIC, "0x" + FROM[2:].rjust(64, "0"), topic_to],
-            "data": hex(2500000), "transactionHash": TX,
+            "data": "0x" + format(2500000, "064x"), "transactionHash": TX,
             "blockNumber": "0x65", "logIndex": "0x0",
         }
         rpc.side_effect = ["0xa4b1", [event], "0x60006000"]
@@ -82,6 +83,36 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         self.assertFalse(lead["ownership_proven"])
         self.assertFalse(lead["recoverability_proven"])
         self.assertFalse(lead["company_entitlement_proven"])
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_bounded_discovery_rejects_log_from_unrequested_token(self, rpc):
+        from lostasset_intelligence import discover_contract_receipts
+        event = {
+            "address": "0x" + "e" * 40,
+            "topics": [TRANSFER_TOPIC, "0x" + FROM[2:].rjust(64, "0"),
+                       "0x" + RECIPIENT[2:].rjust(64, "0")],
+            "data": "0x" + format(2500000, "064x"), "transactionHash": TX,
+            "blockNumber": "0x65", "logIndex": "0x0",
+        }
+        rpc.side_effect = ["0xa4b1", [event]]
+        result = discover_contract_receipts("https://rpc.example", 42161, 100, 110, [TOKEN])
+        self.assertEqual(result["candidate_leads"], [])
+        self.assertEqual(rpc.call_count, 2)
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_bounded_discovery_rejects_non_transfer_topic(self, rpc):
+        from lostasset_intelligence import discover_contract_receipts
+        event = {
+            "address": TOKEN,
+            "topics": ["0x" + "f" * 64, "0x" + FROM[2:].rjust(64, "0"),
+                       "0x" + RECIPIENT[2:].rjust(64, "0")],
+            "data": "0x" + format(2500000, "064x"), "transactionHash": TX,
+            "blockNumber": "0x65", "logIndex": "0x0",
+        }
+        rpc.side_effect = ["0xa4b1", [event]]
+        result = discover_contract_receipts("https://rpc.example", 42161, 100, 110, [TOKEN])
+        self.assertEqual(result["candidate_leads"], [])
+        self.assertEqual(rpc.call_count, 2)
 
     def test_bounded_discovery_rejects_too_wide_range(self):
         from lostasset_intelligence import discover_contract_receipts

@@ -20,6 +20,7 @@ on:
     branches:
       - main
       - feature/proofflow-evidence-mvp
+      - fix/aegis-proof-flow-clean-rebase-20261227
     paths:
       - 'scanner.py'
       - 'guardian.py'

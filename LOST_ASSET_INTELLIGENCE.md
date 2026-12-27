@@ -78,3 +78,35 @@ python lostasset_intelligence.py --network-config networks.json --out multi-netw
 ```
 
 This is orchestration of small, operator-defined scans, not automatic network/token discovery or a complete cross-chain indexer. Use public, read-only endpoints; independently verify chain IDs and token contracts before scanning. The output remains investigative evidence only and cannot establish ownership, abandonment, recoverability, or company entitlement.
+
+
+## Chain-specific token provenance registry
+
+Multi-network scans now require a top-level `token_registry` array. Every scanned token must have an entry matching both its chain ID and contract address. Entries require a symbol, decimals (0–36), HTTPS provenance URL, and `checked_on` date in `YYYY-MM-DD` form. Duplicate chain/address entries are rejected; a token missing from the registry is blocked before any RPC call.
+
+Example:
+```json
+{
+  "token_registry": [
+    {
+      "chain_id": 42161,
+      "address": "0xYOUR_VERIFIED_ARBITRUM_TOKEN",
+      "symbol": "TOKEN",
+      "decimals": 6,
+      "source_url": "https://OFFICIAL-SOURCE/TOKEN-LIST",
+      "checked_on": "2026-12-28"
+    }
+  ],
+  "networks": [
+    {
+      "chain_id": 42161,
+      "rpc_url": "https://YOUR-READ-ONLY-RPC",
+      "from_block": 500000000,
+      "to_block": 500000050,
+      "token_addresses": ["0xYOUR_VERIFIED_ARBITRUM_TOKEN"]
+    }
+  ]
+}
+```
+
+The registry is an operator-maintained audit trail, not an automatic authenticity oracle. The software validates structure and chain/address matching; it does not fetch or certify the provenance URL. Operators must verify token addresses against the chain's official project documentation or other authoritative source before adding them. Do not copy token addresses from untrusted lists.

@@ -77,7 +77,7 @@ def import_token_list(url, chain_id):
             "source_url": final_url,
             "checked_on": datetime.now(timezone.utc).date().isoformat(),
             "approved": False,
-            "review_status": "PENDING_HUMAN_VERIFICATION",
+            "review_status": "PENDING_HUMAN_VERIFICATION",\n            "source_sha256": hashlib.sha256(raw).hexdigest(),
         })
     return {
         "chain_id": chain_id,

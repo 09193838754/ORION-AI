@@ -1,0 +1,78 @@
+import unittest
+from unittest.mock import patch
+
+from lostasset_intelligence import (
+    CandidateError,
+    TRANSFER_TOPIC,
+    analyze_candidate,
+)
+
+TX = "0x" + "1" * 64
+TOKEN = "0x" + "a" * 40
+RECIPIENT = "0x" + "b" * 40
+FROM = "0x" + "c" * 40
+CANDIDATE = {
+    "chain_id": 42161,
+    "tx_hash": TX,
+    "token_address": TOKEN,
+    "recipient": RECIPIENT,
+    "amount_raw": "2500000",
+}
+LOG = {
+    "address": TOKEN,
+    "topics": [
+        TRANSFER_TOPIC,
+        "0x" + FROM[2:].rjust(64, "0"),
+        "0x" + RECIPIENT[2:].rjust(64, "0"),
+    ],
+    "data": hex(2500000),
+}
+
+
+class LostAssetIntelligenceTests(unittest.TestCase):
+    @patch("lostasset_intelligence.rpc_call")
+    def test_exact_transfer_is_only_a_lead_not_ownership_proof(self, rpc):
+        rpc.side_effect = ["0xa4b1", {
+            "status": "0x1", "blockNumber": "0x64", "blockHash": "0x" + "d" * 64,
+            "logs": [LOG],
+        }, "0x70"]
+        result = analyze_candidate(CANDIDATE, "https://rpc.example", 12)
+        self.assertEqual(result["status"], "EVIDENCE_MATCHED_NEEDS_OWNERSHIP_REVIEW")
+        self.assertFalse(result["ownership_proven"])
+        self.assertFalse(result["company_entitlement_proven"])
+        self.assertEqual(result["confirmations"], 13)
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_chain_mismatch_is_not_matched(self, rpc):
+        rpc.return_value = "0x1"
+        result = analyze_candidate(CANDIDATE, "https://rpc.example")
+        self.assertEqual(result["reason"], "CHAIN_ID_MISMATCH")
+        self.assertFalse(result["company_entitlement_proven"])
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_missing_receipt_is_not_matched(self, rpc):
+        rpc.side_effect = ["0xa4b1", None]
+        result = analyze_candidate(CANDIDATE, "https://rpc.example")
+        self.assertEqual(result["reason"], "RECEIPT_NOT_FOUND")
+
+    @patch("lostasset_intelligence.rpc_call")
+    def test_wrong_recipient_or_amount_does_not_match(self, rpc):
+        wrong = dict(LOG, data=hex(99))
+        rpc.side_effect = ["0xa4b1", {
+            "status": "0x1", "blockNumber": "0x64", "logs": [wrong],
+        }]
+        result = analyze_candidate(CANDIDATE, "https://rpc.example")
+        self.assertEqual(result["reason"], "NO_EXACT_ERC20_TRANSFER_MATCH")
+
+    def test_rejects_non_https_endpoint(self):
+        with self.assertRaises(CandidateError):
+            analyze_candidate(CANDIDATE, "http://rpc.example")
+
+    def test_rejects_malformed_hash(self):
+        bad = dict(CANDIDATE, tx_hash="0x1234")
+        with self.assertRaises(CandidateError):
+            analyze_candidate(bad, "https://rpc.example")
+
+
+if __name__ == "__main__":
+    unittest.main()

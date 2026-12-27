@@ -8,6 +8,7 @@ SENDER = "0x" + "3" * 40
 TOPIC_TO = "0x" + "0" * 24 + RECIPIENT[2:]
 TOPIC_FROM = "0x" + "0" * 24 + SENDER[2:]
 BLOCK_HASH = "0x" + "b" * 64
+_DEFAULT_RECEIPT = object()
 
 
 def receipt(sender_topic=TOPIC_FROM, block_hash=BLOCK_HASH):
@@ -25,10 +26,10 @@ def receipt(sender_topic=TOPIC_FROM, block_hash=BLOCK_HASH):
 
 
 class MockRPC:
-    def __init__(self, latest="0x20", canonical_hash=BLOCK_HASH, tx_receipt=None, chain="0xa4b1"):
+    def __init__(self, latest="0x20", canonical_hash=BLOCK_HASH, tx_receipt=_DEFAULT_RECEIPT, chain="0xa4b1"):
         self.latest = latest
         self.canonical_hash = canonical_hash
-        self.tx_receipt = receipt() if tx_receipt is None else tx_receipt
+        self.tx_receipt = receipt() if tx_receipt is _DEFAULT_RECEIPT else tx_receipt
         self.chain = chain
         self.calls = []
 

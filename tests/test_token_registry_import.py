@@ -27,6 +27,26 @@ class TokenRegistryImportTests(unittest.TestCase):
         self.assertEqual(entry["review_status"], "PENDING_HUMAN_VERIFICATION")
         self.assertEqual(entry["source_sha256"], hashlib.sha256(raw).hexdigest())
 
+    @patch("token_registry_import.urlopen")
+    def test_https_redirect_to_http_is_rejected(self, mocked):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = "http://downgrade.example/list.json"
+        response.read.return_value = b'{"tokens":[]}'
+        mocked.return_value = response
+        with self.assertRaises(RegistryImportError):
+            import_token_list("https://tokens.example/list.json", 42161)
+
+    @patch("token_registry_import.urlopen")
+    def test_oversized_token_list_is_rejected(self, mocked):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = "https://tokens.example/list.json"
+        response.read.return_value = b"x" * (5 * 1024 * 1024 + 1)
+        mocked.return_value = response
+        with self.assertRaises(RegistryImportError):
+            import_token_list("https://tokens.example/list.json", 42161)
+
     def test_http_url_is_rejected(self):
         with self.assertRaises(RegistryImportError):
             import_token_list("http://tokens.example/list.json", 42161)

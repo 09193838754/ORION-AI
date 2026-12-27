@@ -1,7 +1,7 @@
 import hashlib
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from token_registry_import import RegistryImportError, import_token_list
 
@@ -15,7 +15,7 @@ class TokenRegistryImportTests(unittest.TestCase):
             {"chainId": 42161, "address": TOKEN, "symbol": "TEST", "decimals": 6},
             {"chainId": 137, "address": "0x" + "b" * 40, "symbol": "OTHER", "decimals": 18},
         ]}).encode()
-        response = unittest.mock.MagicMock()
+        response = MagicMock()
         response.__enter__.return_value = response
         response.geturl.return_value = "https://tokens.example/list.json"
         response.read.return_value = raw

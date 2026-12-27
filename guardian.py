@@ -19,7 +19,7 @@ REPORT_DIR = ROOT / "reports"
 REPORT_PATH = REPORT_DIR / "guardian-health.json"
 COMPILE_TARGETS = [
     "scanner.py", "proofflow.py", "intelligence.py", "ingest.py",
-    "proofflow_release.py", "rpc_verifier.py", "guardian.py",
+    "proofflow_release.py", "rpc_verifier.py", "rpc_dual_verifier.py", "guardian.py",
 ]
 
 
@@ -95,7 +95,7 @@ def main() -> int:
 
     payload = {
         "product": "AEGIS Guardian",
-        "version": "0.2.1",
+        "version": "0.2.2",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "overall_status": overall,
         "checks": checks,

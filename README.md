@@ -89,3 +89,14 @@ python lostasset_intelligence.py --input candidates.json --rpc-url https://YOUR-
 Input is a JSON array containing `chain_id`, `tx_hash`, `token_address`, `recipient`, and `amount_raw` per candidate. See `LOST_ASSET_INTELLIGENCE.md`.
 
 **Critical limitation:** this is not a chain-wide wallet scanner and does not determine who owns an address, whether a transfer was mistaken, whether assets are recoverable or abandoned, or whether the company is entitled to them. It does not access wallets, use keys, sign, sweep, bridge, or submit transactions. A matching event is an investigation lead only; ownership and any recovery route require separate verification.
+
+
+### Bounded public-chain discovery (experimental)
+
+The module also supports a narrowly bounded scan of explicitly supplied ERC-20 token contracts. It checks `Transfer` logs over at most 2,000 blocks, then checks whether each recipient had contract bytecode at the event block. This produces `CONTRACT_RECIPIENT_REVIEW_LEAD` records only; smart contracts routinely custody legitimate assets, so these are not classified as lost, abandoned, recoverable, or company-owned.
+
+Example:
+```bash
+python lostasset_intelligence.py --rpc-url https://YOUR-READ-ONLY-EVM-RPC --chain-id 42161 --token-address 0xYOUR_TOKEN --scan-from-block 500000000 --scan-to-block 500000100 --out discovery-report.json
+```
+Repeat `--token-address` for up to 10 token contracts. Use small ranges and respect provider rate limits. The scan is not a full-chain or all-token indexer.

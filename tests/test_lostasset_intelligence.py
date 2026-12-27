@@ -159,7 +159,7 @@ class LostAssetIntelligenceTests(unittest.TestCase):
                 "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
         registry = [{"chain_id": n, "address": TOKEN, "symbol": "TEST",
                      "decimals": 6, "source_url": "https://tokens.example/list",
-                     "checked_on": "2026-12-28"} for n in range(1, 7)]
+                     "checked_on": "2026-12-28", "approved": True, "source_sha256": "a" * 64} for n in range(1, 7)]
         with self.assertRaises(CandidateError):
             scan_network_config({"token_registry": registry,
                                  "networks": [dict(item, chain_id=n) for n in range(1, 7)]})

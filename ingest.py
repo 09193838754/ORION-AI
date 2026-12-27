@@ -41,7 +41,11 @@ def load_rows(path: str | Path, kind: str) -> list[dict[str, Any]]:
             raise ValueError(f"{kind} row {index} missing fields: {', '.join(missing_values)}")
         if kind == "receipts":
             raw = row.get("success")
-            if isinstance(raw, str):
+            if isinstance(raw, bool):
+                pass
+            elif isinstance(raw, (int, float)) and raw in (0, 1):
+                row["success"] = bool(raw)
+            elif isinstance(raw, str):
                 normalized = raw.strip().lower()
                 if normalized in {"true", "1", "yes"}:
                     row["success"] = True
@@ -49,4 +53,6 @@ def load_rows(path: str | Path, kind: str) -> list[dict[str, Any]]:
                     row["success"] = False
                 else:
                     raise ValueError(f"receipts row {index}: success must be true/false")
+            else:
+                raise ValueError(f"receipts row {index}: success must be a boolean or true/false string")
     return rows

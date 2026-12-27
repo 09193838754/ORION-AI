@@ -45,7 +45,7 @@ The verifier supports EVM-compatible networks that expose standard JSON-RPC rece
 
 ### Optional dual-provider corroboration
 
-`rpc_dual_verifier.py` adds `verify_receipts_dual(...)`. It queries two separately configured HTTPS JSON-RPC endpoints and returns `DUAL_PROVIDER_CONFIRMED` only when both independently meet the configured confirmation threshold and agree on receipt block number and hash. Conflicting results become `PROVIDER_DISAGREEMENT`; incomplete evidence is never promoted to confirmed. Different URLs do not prove different operators or independent consensus. The mode remains read-only. Unit tests: `python -m unittest discover -s tests -v`. A confirmation threshold is not protocol finality. A matching transfer event does not prove DAO authorization, payer identity, or legal entitlement. Native-asset transfers and internal calls are not evaluated.
+`rpc_dual_verifier.py` adds `verify_receipts_dual(...)`. It queries two separately configured HTTPS JSON-RPC endpoints and returns `DUAL_ENDPOINT_CONFIRMED` only when both configured endpoints meet the confirmation threshold and agree on receipt block number and hash. This is endpoint agreement, not proof of independent providers or consensus. Conflicting results become `PROVIDER_DISAGREEMENT`; incomplete evidence is never promoted to confirmed. Different URLs do not prove different operators or independent consensus. The mode remains read-only. Unit tests: `python -m unittest discover -s tests -v`. A confirmation threshold is not protocol finality. A matching transfer event does not prove DAO authorization, payer identity, or legal entitlement. Native-asset transfers and internal calls are not evaluated.
 
 ## 4. Guardian — safe health supervisor
 

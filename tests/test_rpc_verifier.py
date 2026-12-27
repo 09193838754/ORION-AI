@@ -37,6 +37,16 @@ class RPCVerifierTests(unittest.TestCase):
         with self.assertRaises(RPCError):
             verify_receipts([],"https://rpc.example",wrong)
 
+    def test_configured_evm_chain_is_supported(self):
+        def polygon(url, method, params):
+            if method == "eth_chainId": return "0x89"
+            return receipt()
+        row={"tx_hash":TX,"token_address":TOKEN,"recipient":RECIPIENT,"amount_raw":"1000000"}
+        report=verify_receipts([row],"https://polygon-rpc.example",polygon,expected_chain_id=137)
+        self.assertEqual(report["chain_id"],137)
+        self.assertEqual(report["network"],"EVM chain 137")
+        self.assertEqual(report["counts"]["VERIFIED_ONCHAIN"],1)
+
     def test_bad_hash_is_not_evaluable(self):
         row={"tx_hash":"bad","token_address":TOKEN,"recipient":RECIPIENT,"amount_raw":"1"}
         report=verify_receipts([row],"https://rpc.example",self.call_ok)

@@ -75,3 +75,17 @@ Google Colab is manually launched and free sessions may disconnect; continuous 2
 A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
 
 Client-facing materials: [Product brief](docs/PRODUCT_BRIEF.md) · [Proposed pilot scope](docs/COMMERCIAL_PILOT.md) · [Pilot FAQ](docs/PILOT_FAQ.md) · [Introductory email](docs/OUTREACH_EMAIL.md) · [Operator quick guide](docs/OPERATOR_QUICK_GUIDE.md). Paid-pilot intake remains closed pending release validation.
+
+
+## 4. Lost Asset Intelligence — read-only transfer evidence triage
+
+This experimental module checks operator-supplied EVM ERC-20 transaction candidates against a read-only HTTPS JSON-RPC endpoint. It verifies chain ID, transaction receipt status, and an exact token/recipient/raw-amount Transfer log match, then reports block and confirmation evidence.
+
+Run:
+```bash
+python lostasset_intelligence.py --input candidates.json --rpc-url https://YOUR-READ-ONLY-EVM-RPC --min-confirmations 12 --out lostasset-report.json
+```
+
+Input is a JSON array containing `chain_id`, `tx_hash`, `token_address`, `recipient`, and `amount_raw` per candidate. See `LOST_ASSET_INTELLIGENCE.md`.
+
+**Critical limitation:** this is not a chain-wide wallet scanner and does not determine who owns an address, whether a transfer was mistaken, whether assets are recoverable or abandoned, or whether the company is entitled to them. It does not access wallets, use keys, sign, sweep, bridge, or submit transactions. A matching event is an investigation lead only; ownership and any recovery route require separate verification.

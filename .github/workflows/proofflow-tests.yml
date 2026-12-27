@@ -24,6 +24,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Compile
-        run: python -m py_compile proofflow.py
+        run: python -m py_compile proofflow.py intelligence.py ingest.py
       - name: Run test suite
         run: python -m unittest discover -s tests -v

@@ -114,7 +114,7 @@ The registry is an operator-maintained audit trail, not an automatic authenticit
 
 ## Importing token-list candidates (human approval required)
 
-Use `token_registry_import.py` to fetch a token-list JSON over HTTPS and create a review file. The importer enforces a 5 MiB response limit, a 20-second timeout, duplicate-key rejection, a 10,000-entry cap, chain-ID filtering, address/symbol/decimal validation, and records the final HTTPS URL plus SHA-256 digest of the exact downloaded bytes.
+Use `token_registry_import.py` to fetch the CoinGecko token-list JSON over HTTPS and create a review file. The importer accepts only the exact host `tokens.coingecko.com` and rejects redirects to other hosts or to HTTP. The importer enforces a 5 MiB response limit, a 20-second timeout, duplicate-key rejection, a 10,000-entry cap, chain-ID filtering, address/symbol/decimal validation, and records the final HTTPS URL plus SHA-256 digest of the exact downloaded bytes.
 
 Example (CoinGecko publishes chain-specific lists; its support documentation explains the chain slug and URL format):
 ```bash
@@ -122,3 +122,8 @@ python token_registry_import.py --url https://tokens.coingecko.com/arbitrum-one/
 ```
 
 **Nothing imported is approved.** Every entry is emitted with `approved: false` and `review_status: PENDING_HUMAN_VERIFICATION`. The multi-network scanner rejects entries unless an operator manually verifies the exact contract address against authoritative chain/project documentation, changes `approved` to `true`, and retains the source SHA-256 digest. The scanner validates the digest's format but does not independently fetch or verify the source file; the importer records the digest for audit comparison. A token-list listing alone is not proof of authenticity, ownership, lost funds, or recoverability.
+
+
+### Importer network boundary
+
+The importer restricts both the requested URL and the final redirect URL to the exact hostname `tokens.coingecko.com`, HTTPS, and the default HTTPS port. Arbitrary hosts, credentials in URLs, nonstandard ports, HTTP downgrade redirects, and cross-host HTTPS redirects are rejected. This reduces the risk of using the importer as a general-purpose URL fetcher. It does not prove that a token listed by CoinGecko is legitimate; human verification remains mandatory.

@@ -210,9 +210,67 @@ def discover_contract_receipts(rpc_url: str, chain_id: int, from_block: int,
     }
 
 
+
+MAX_CONFIGURED_NETWORKS = 5
+
+
+def scan_network_config(config: dict) -> dict:
+    """Run bounded, read-only discovery for a small operator-defined EVM network set."""
+    if not isinstance(config, dict) or not isinstance(config.get("networks"), list):
+        raise CandidateError("network config must be an object with a networks array")
+    networks = config["networks"]
+    if not networks or len(networks) > MAX_CONFIGURED_NETWORKS:
+        raise CandidateError(f"configure 1 to {MAX_CONFIGURED_NETWORKS} networks")
+    results = []
+    seen_chain_ids = set()
+    for item in networks:
+        if not isinstance(item, dict):
+            raise CandidateError("each network entry must be an object")
+        try:
+            chain_id = int(item["chain_id"])
+            from_block = int(item["from_block"])
+            to_block = int(item["to_block"])
+            rpc_url = str(item["rpc_url"])
+            tokens = item["token_addresses"]
+        except (KeyError, TypeError, ValueError):
+            raise CandidateError("network entry requires chain_id, rpc_url, from_block, to_block and token_addresses") from None
+        if chain_id in seen_chain_ids:
+            raise CandidateError("duplicate chain_id in network config")
+        seen_chain_ids.add(chain_id)
+        if not isinstance(tokens, list):
+            raise CandidateError("token_addresses must be an array")
+        # Never include RPC URLs in reports; providers may use private credentials in endpoint paths.
+        try:
+            result = discover_contract_receipts(rpc_url, chain_id, from_block, to_block, tokens)
+            results.append({"chain_id": chain_id, "status": "SCAN_COMPLETED", **result})
+        except (CandidateError, RuntimeError, OSError, ValueError) as exc:
+            results.append({
+                "chain_id": chain_id,
+                "status": "SCAN_ERROR",
+                "reason": str(exc),
+                "candidate_leads": [],
+                "ownership_proven": False,
+                "company_entitlement_proven": False,
+            })
+    return {
+        "product": "AEGIS Lost Asset Intelligence",
+        "mode": "READ_ONLY_MULTI_NETWORK_BOUNDED_DISCOVERY",
+        "network_count": len(results),
+        "network_results": results,
+        "limitations": [
+            "Each network uses an operator-supplied HTTPS RPC endpoint and explicitly selected ERC-20 contracts.",
+            "Each network scan is independently limited to 2,000 blocks and 10 token contracts.",
+            "This is not a full-chain or all-token indexer; native assets, internal calls and bridges are excluded.",
+            "RPC data is not independently consensus-verified.",
+            "Contract recipients are investigation leads only, not proof of lost, abandoned, recoverable, owned, or company-entitled assets.",
+        ],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", help="JSON array of operator-supplied candidate transfers")
+    parser.add_argument("--network-config", help="JSON config for up to 5 bounded EVM network scans")
     parser.add_argument("--scan-from-block", type=int, help="Start block for bounded contract-recipient discovery")
     parser.add_argument("--scan-to-block", type=int, help="End block for bounded contract-recipient discovery")
     parser.add_argument("--chain-id", type=int, help="Expected EVM chain ID for discovery mode")
@@ -224,6 +282,15 @@ def main() -> int:
     if args.min_confirmations < 1:
         parser.error("--min-confirmations must be at least 1")
     try:
+        if args.network_config:
+            if args.input or args.scan_from_block is not None or args.scan_to_block is not None:
+                parser.error("--network-config cannot be combined with --input or single-network discovery flags")
+            config = json.loads(Path(args.network_config).read_text(encoding="utf-8"))
+            payload = scan_network_config(config)
+            Path(args.out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            total = sum(len(item.get("candidate_leads", [])) for item in payload["network_results"])
+            print(json.dumps({"out": args.out, "network_count": payload["network_count"], "candidate_count": total}, indent=2))
+            return 0 if all(item["status"] == "SCAN_COMPLETED" for item in payload["network_results"]) else 1
         if args.scan_from_block is not None or args.scan_to_block is not None:
             if args.scan_from_block is None or args.scan_to_block is None or args.chain_id is None:
                 parser.error("discovery mode requires --chain-id, --scan-from-block and --scan-to-block")

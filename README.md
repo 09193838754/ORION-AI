@@ -110,3 +110,8 @@ Each network has its own HTTPS read-only RPC, verified chain ID, explicit token 
 
 
 Multi-network scans require a chain-specific `token_registry` entry for every selected token. The registry records symbol, decimals, HTTPS provenance URL and review date; it is an operator-maintained audit trail, not automatic token verification. Unregistered tokens are blocked. See [the Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md) for the JSON format.
+
+
+### Token-list candidate import
+
+The experimental `token_registry_import.py` utility can import a chain-filtered HTTPS token list into an audit-friendly candidate file. Imported entries are always pending and unapproved. The scanner requires explicit human approval plus the source SHA-256 digest; see [Lost Asset Intelligence](LOST_ASSET_INTELLIGENCE.md). The importer does not certify token authenticity or identify lost funds.

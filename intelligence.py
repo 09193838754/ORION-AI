@@ -93,10 +93,11 @@ def main() -> int:
     parser.add_argument("--receipts", required=True)
     parser.add_argument("--out", default="proofflow-intelligence.json")
     args = parser.parse_args()
-    auth = json.loads(Path(args.authorizations).read_text(encoding="utf-8"))
-    receipts = json.loads(Path(args.receipts).read_text(encoding="utf-8"))
-    if not isinstance(auth, list) or not isinstance(receipts, list):
-        parser.error("both inputs must be JSON arrays")
+    try:
+        auth = load_rows(args.authorizations, "authorizations")
+        receipts = load_rows(args.receipts, "receipts")
+    except (ValueError, json.JSONDecodeError, OSError) as exc:
+        parser.error(str(exc))
     report = analyze(auth, receipts)
     Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({

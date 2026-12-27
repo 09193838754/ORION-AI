@@ -110,3 +110,15 @@ Example:
 ```
 
 The registry is an operator-maintained audit trail, not an automatic authenticity oracle. The software validates structure and chain/address matching; it does not fetch or certify the provenance URL. Operators must verify token addresses against the chain's official project documentation or other authoritative source before adding them. Do not copy token addresses from untrusted lists.
+
+
+## Importing token-list candidates (human approval required)
+
+Use `token_registry_import.py` to fetch a token-list JSON over HTTPS and create a review file. The importer enforces a 5 MiB response limit, a 20-second timeout, duplicate-key rejection, a 10,000-entry cap, chain-ID filtering, address/symbol/decimal validation, and records the final HTTPS URL plus SHA-256 digest of the exact downloaded bytes.
+
+Example (CoinGecko publishes chain-specific lists; its support documentation explains the chain slug and URL format):
+```bash
+python token_registry_import.py --url https://tokens.coingecko.com/arbitrum-one/all.json --chain-id 42161 --out arbitrum-candidates.json
+```
+
+**Nothing imported is approved.** Every entry is emitted with `approved: false` and `review_status: PENDING_HUMAN_VERIFICATION`. The multi-network scanner rejects entries unless an operator manually verifies the exact contract address against authoritative chain/project documentation, changes `approved` to `true`, and retains the source SHA-256 digest. The scanner validates the digest's format but does not independently fetch or verify the source file; the importer records the digest for audit comparison. A token-list listing alone is not proof of authenticity, ownership, lost funds, or recoverability.

@@ -122,12 +122,22 @@ class LostAssetIntelligenceTests(unittest.TestCase):
             {"chain_id": 42161, "candidate_leads": [], "from_block": 1, "to_block": 2},
             {"chain_id": 137, "candidate_leads": [], "from_block": 5, "to_block": 6},
         ]
-        config = {"networks": [
-            {"chain_id": 42161, "rpc_url": "https://rpc-one.example",
-             "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]},
-            {"chain_id": 137, "rpc_url": "https://rpc-two.example",
-             "from_block": 5, "to_block": 6, "token_addresses": [TOKEN]},
-        ]}
+        config = {
+            "token_registry": [
+                {"chain_id": 42161, "address": TOKEN, "symbol": "TEST",
+                 "decimals": 6, "source_url": "https://token-list.example/arbitrum",
+                 "checked_on": "2026-12-28"},
+                {"chain_id": 137, "address": TOKEN, "symbol": "TEST",
+                 "decimals": 6, "source_url": "https://token-list.example/polygon",
+                 "checked_on": "2026-12-28"},
+            ],
+            "networks": [
+                {"chain_id": 42161, "rpc_url": "https://rpc-one.example",
+                 "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]},
+                {"chain_id": 137, "rpc_url": "https://rpc-two.example",
+                 "from_block": 5, "to_block": 6, "token_addresses": [TOKEN]},
+            ]
+        }
         result = scan_network_config(config)
         self.assertEqual(result["network_count"], 2)
         self.assertEqual([x["chain_id"] for x in result["network_results"]], [42161, 137])
@@ -137,15 +147,43 @@ class LostAssetIntelligenceTests(unittest.TestCase):
         from lostasset_intelligence import scan_network_config
         item = {"chain_id": 42161, "rpc_url": "https://rpc.example",
                 "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
+        registry = [{"chain_id": 42161, "address": TOKEN, "symbol": "TEST",
+                     "decimals": 6, "source_url": "https://tokens.example/list",
+                     "checked_on": "2026-12-28"}]
         with self.assertRaises(CandidateError):
-            scan_network_config({"networks": [item, dict(item)]})
+            scan_network_config({"token_registry": registry, "networks": [item, dict(item)]})
 
     def test_multi_network_config_limits_network_count(self):
         from lostasset_intelligence import scan_network_config
         item = {"chain_id": 42161, "rpc_url": "https://rpc.example",
                 "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
+        registry = [{"chain_id": n, "address": TOKEN, "symbol": "TEST",
+                     "decimals": 6, "source_url": "https://tokens.example/list",
+                     "checked_on": "2026-12-28"} for n in range(1, 7)]
         with self.assertRaises(CandidateError):
-            scan_network_config({"networks": [dict(item, chain_id=n) for n in range(1, 7)]})
+            scan_network_config({"token_registry": registry,
+                                 "networks": [dict(item, chain_id=n) for n in range(1, 7)]})
+
+
+    def test_multi_network_scan_blocks_unregistered_token(self):
+        from lostasset_intelligence import scan_network_config
+        item = {"chain_id": 42161, "rpc_url": "https://rpc.example",
+                "from_block": 1, "to_block": 2, "token_addresses": [TOKEN]}
+        result = scan_network_config({"token_registry": [{
+            "chain_id": 42161, "address": "0x" + "e" * 40, "symbol": "OTHER",
+            "decimals": 18, "source_url": "https://tokens.example/list",
+            "checked_on": "2026-12-28"
+        }], "networks": [item]})
+        self.assertEqual(result["network_results"][0]["status"], "SCAN_BLOCKED_UNREGISTERED_TOKEN")
+
+    def test_token_registry_rejects_non_https_source(self):
+        from lostasset_intelligence import validate_token_registry
+        with self.assertRaises(CandidateError):
+            validate_token_registry({"token_registry": [{
+                "chain_id": 42161, "address": TOKEN, "symbol": "TEST",
+                "decimals": 6, "source_url": "http://tokens.example/list",
+                "checked_on": "2026-12-28"
+            }]})
 
     def test_bounded_discovery_rejects_too_wide_range(self):
         from lostasset_intelligence import discover_contract_receipts

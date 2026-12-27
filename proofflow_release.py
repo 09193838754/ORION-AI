@@ -50,6 +50,7 @@ def markdown_report(report: dict[str, Any], auth_file: Path, receipt_file: Path)
         "- VERIFIED means supplied fields match under deterministic rules; it does not establish governance legitimacy.",
         "- UNKNOWN means no receipt row was supplied; it is not proof of non-payment.",
         "- ORPHAN_RECEIPT is an exception for human investigation, not proof of misconduct.",
+        "- ORPHAN_RECEIPT_NOT_EVALUABLE identifies a receipt row without a transaction hash; it cannot be matched and requires source-record review.",
         "- Triage scores are review priorities, not fraud probabilities.",
         "- Report fingerprints do not prove source authenticity.",
         "", "## Data handling", "",

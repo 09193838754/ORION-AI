@@ -214,6 +214,43 @@ def discover_contract_receipts(rpc_url: str, chain_id: int, from_block: int,
 MAX_CONFIGURED_NETWORKS = 5
 
 
+
+def validate_token_registry(config: dict) -> dict:
+    """Validate an operator-maintained, chain-specific token provenance manifest."""
+    entries = config.get("token_registry")
+    if not isinstance(entries, list) or not entries:
+        raise CandidateError("network config requires a non-empty token_registry array")
+    registry = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise CandidateError("token_registry entries must be objects")
+        try:
+            chain_id = int(entry["chain_id"])
+            address = str(entry["address"])
+            symbol = str(entry["symbol"]).strip()
+            decimals = int(entry["decimals"])
+            source_url = str(entry["source_url"])
+            checked_on = str(entry["checked_on"])
+        except (KeyError, TypeError, ValueError):
+            raise CandidateError("registry entry requires chain_id, address, symbol, decimals, source_url and checked_on") from None
+        if chain_id <= 0 or not ADDRESS.fullmatch(address):
+            raise CandidateError("registry chain_id or token address is invalid")
+        if not symbol or len(symbol) > 32 or decimals < 0 or decimals > 36:
+            raise CandidateError("registry symbol or decimals are invalid")
+        if not source_url.startswith("https://") or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", checked_on):
+            raise CandidateError("registry source_url must be HTTPS and checked_on must be YYYY-MM-DD")
+        key = (chain_id, address.lower())
+        if key in registry:
+            raise CandidateError("duplicate chain-specific token in token_registry")
+        registry[key] = {
+            "symbol": symbol,
+            "decimals": decimals,
+            "source_url": source_url,
+            "checked_on": checked_on,
+        }
+    return registry
+
+
 def scan_network_config(config: dict) -> dict:
     """Run bounded, read-only discovery for a small operator-defined EVM network set."""
     if not isinstance(config, dict) or not isinstance(config.get("networks"), list):
@@ -221,6 +258,7 @@ def scan_network_config(config: dict) -> dict:
     networks = config["networks"]
     if not networks or len(networks) > MAX_CONFIGURED_NETWORKS:
         raise CandidateError(f"configure 1 to {MAX_CONFIGURED_NETWORKS} networks")
+    registry = validate_token_registry(config)
     results = []
     seen_chain_ids = set()
     for item in networks:
@@ -239,10 +277,24 @@ def scan_network_config(config: dict) -> dict:
         seen_chain_ids.add(chain_id)
         if not isinstance(tokens, list):
             raise CandidateError("token_addresses must be an array")
+        if any((chain_id, str(token).lower()) not in registry for token in tokens):
+            results.append({
+                "chain_id": chain_id,
+                "status": "SCAN_BLOCKED_UNREGISTERED_TOKEN",
+                "reason": "Every scanned token must have a chain-specific token_registry entry.",
+                "candidate_leads": [],
+                "ownership_proven": False,
+                "company_entitlement_proven": False,
+            })
+            continue
+        token_metadata = [
+            {"address": token, **registry[(chain_id, str(token).lower())]}
+            for token in tokens
+        ]
         # Never include RPC URLs in reports; providers may use private credentials in endpoint paths.
         try:
             result = discover_contract_receipts(rpc_url, chain_id, from_block, to_block, tokens)
-            results.append({"chain_id": chain_id, "status": "SCAN_COMPLETED", **result})
+            results.append({"chain_id": chain_id, "status": "SCAN_COMPLETED", "token_registry": token_metadata, **result})
         except (CandidateError, RuntimeError, OSError, ValueError) as exc:
             results.append({
                 "chain_id": chain_id,
@@ -258,7 +310,8 @@ def scan_network_config(config: dict) -> dict:
         "network_count": len(results),
         "network_results": results,
         "limitations": [
-            "Each network uses an operator-supplied HTTPS RPC endpoint and explicitly selected ERC-20 contracts.",
+            "Each network uses an operator-supplied HTTPS RPC endpoint and chain-specific tokens listed in an operator-maintained provenance registry.",
+            "Registry provenance URLs and dates are operator-supplied metadata; this tool does not independently certify token authenticity.",
             "Each network scan is independently limited to 2,000 blocks and 10 token contracts.",
             "This is not a full-chain or all-token indexer; native assets, internal calls and bridges are excluded.",
             "RPC data is not independently consensus-verified.",

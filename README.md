@@ -107,3 +107,6 @@ Multi-network bounded mode (up to 5 operator-configured EVM networks):
 python lostasset_intelligence.py --network-config networks.json --out multi-network-report.json
 ```
 Each network has its own HTTPS read-only RPC, verified chain ID, explicit token list and maximum 2,000-block range. See [Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md). This is not a full-chain indexer and does not infer ownership or authorize asset transfers.
+
+
+Multi-network scans require a chain-specific `token_registry` entry for every selected token. The registry records symbol, decimals, HTTPS provenance URL and review date; it is an operator-maintained audit trail, not automatic token verification. Unregistered tokens are blocked. See [the Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md) for the JSON format.

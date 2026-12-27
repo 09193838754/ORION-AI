@@ -1,6 +1,6 @@
 # AEGIS Settlement Truth Layer (STL) — Product & Engineering RFC v1
 
-**Status:** Proposal / design RFC — not deployed, not an audit, and not a claim of production readiness.  
+**Status:** Phase A implementation in progress on a review branch — not deployed, not an audit, and not a claim of production readiness.  
 **Product thesis:** Make a payment's full evidence chain portable and independently reviewable across EVM networks, rather than building another bridge, token, or generic dashboard.
 
 ## 1. The costly problem to solve
@@ -76,13 +76,14 @@ This is not a new blockchain consensus protocol and should not be marketed as on
 
 ## 7. Build sequence and release gates
 
-### Phase A — correctness (before new sales claims)
-- Add block-hash canonicality consistency check.
-- Add configurable per-chain confirmation thresholds and PENDING_FINALITY.
-- Add optional expected sender validation using Transfer topic 1.
-- Add malformed/missing block fields, RPC disagreement, changed block hash, pending and mature receipt tests.
-- Rename the current one-provider result to a narrow evidence label; preserve backwards compatibility only with a documented deprecation period.
-- Add provider identity and policy version to reports.
+### Phase A — correctness (first implementation committed to review branch)
+- Implemented receipt block-hash consistency check against the same RPC provider.
+- Implemented configurable confirmation threshold (default 12) with PENDING_CONFIRMATIONS and CONFIRMATION_THRESHOLD_MET states. This is explicitly not protocol finality.
+- Implemented optional expected sender matching against the ERC-20 Transfer event sender topic.
+- Added tests for changed block hash, pending/mature thresholds, sender mismatch/match, failed/missing receipts, malformed block hash, wrong network, and invalid policy.
+- Replaced the broad VERIFIED_ONCHAIN success label with the narrower CONFIRMATION_THRESHOLD_MET label.
+- Added policy version, provider count, and explicit limitations to the report.
+- Still outstanding: independent second-provider corroboration and cross-chain settlement adapters.
 
 ### Phase B — independent corroboration
 - Support a second read-only RPC endpoint.
@@ -100,7 +101,7 @@ This is not a new blockchain consensus protocol and should not be marketed as on
 - Measure analyst time, exception precision, false-positive/false-negative cases, and reproducibility.
 - Only publish claims supported by measured results and customer permission.
 
-**Release gates:** unit tests pass; synthetic adversarial fixtures pass; no private keys or transaction methods; evidence package reproducible; docs accurately describe unsupported cases; human review required for ambiguity. No mainnet contract deployment is part of this plan.
+**Release gates:** unit tests must pass in the target runtime; synthetic adversarial fixtures must pass; no private keys or transaction methods; evidence package reproducible; docs accurately describe unsupported cases; human review required for ambiguity. The review-branch changes have not yet been executed in the user's Colab runtime. No mainnet contract deployment is part of this plan.
 
 ## 8. Threat model and non-goals
 

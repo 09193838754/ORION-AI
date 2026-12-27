@@ -103,7 +103,7 @@ def reconcile(authorizations: list[dict[str, Any]],
         record["evidence_sha256"] = _canonical_hash(record)
         results.append(record)
 
-    results.sort(key=lambda item: (item["tx_hash"] or "", item["authorization_id"] or ""))
+    results.sort(key=lambda item: (item["tx_hash"] or "", str(item["authorization_id"] or "")))
     return {
         "product": "AEGIS ProofFlow",
         "version": "0.1.0",

@@ -25,6 +25,7 @@ def markdown_report(report: dict[str, Any], auth_file: Path, receipt_file: Path)
         f"- Authorization rows: {report['input_summary']['authorization_rows']}",
         f"- Receipt rows: {report['input_summary']['receipt_rows']}",
         f"- Orphan receipt hashes: {report['input_summary']['orphan_receipt_hashes']}",
+        f"- Receipt rows missing transaction hash: {report['input_summary']['receipt_rows_missing_tx_hash']}",
         f"- Matched-field share: {report['verified_share_pct'] if report['verified_share_pct'] is not None else 'N/A'}%",
         "- Live-chain verification: No", "", "## Reconciliation outcomes", "",
         "| Status | Count |", "|---|---:|",

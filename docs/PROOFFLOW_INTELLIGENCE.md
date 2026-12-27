@@ -1,11 +1,11 @@
 # AEGIS ProofFlow Intelligence v0.2
 
 ## What changed
-An explainable decision-support layer now wraps the ProofFlow reconciliation engine. It creates a prioritized exception queue, detects receipt hashes that have no matching authorization row, summarizes input coverage, and gives a reason plus a suggested human review action for each exception.
+An explainable decision-support layer now wraps the ProofFlow reconciliation engine. A dependency-free loader accepts sanitized CSV exports or JSON arrays with canonical field names. It creates a prioritized exception queue, detects receipt hashes that have no matching authorization row, summarizes input coverage, and gives a reason plus a suggested human review action for each exception.
 
 ## Run
 ```bash
-python intelligence.py --authorizations authorizations.json --receipts receipts.json --out proofflow-intelligence.json
+python intelligence.py --authorizations authorizations.csv --receipts receipts.csv --out proofflow-intelligence.json
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
@@ -17,7 +17,7 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Safety and evidence limits
 - Read-only; no wallet, private key, signing, transaction, RPC, or explorer access.
-- Inputs are supplied sanitized JSON; no live chain verification or continuous monitoring.
+- Inputs are supplied sanitized CSV or JSON; no live chain verification or continuous monitoring.
 - A receipt without an authorization may have an innocent explanation; it is not proof of misconduct.
 - A VERIFIED match is not proof that governance approval was valid.
 - No audit opinion, legal conclusion, or accounting advice.

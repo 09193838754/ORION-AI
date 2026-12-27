@@ -75,3 +75,43 @@ Google Colab is manually launched and free sessions may disconnect; continuous 2
 A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
 
 Client-facing materials: [Product brief](docs/PRODUCT_BRIEF.md) · [Proposed pilot scope](docs/COMMERCIAL_PILOT.md) · [Pilot FAQ](docs/PILOT_FAQ.md) · [Introductory email](docs/OUTREACH_EMAIL.md) · [Operator quick guide](docs/OPERATOR_QUICK_GUIDE.md). Paid-pilot intake remains closed pending release validation.
+
+
+## 4. Lost Asset Intelligence — read-only transfer evidence triage
+
+This experimental module checks operator-supplied EVM ERC-20 transaction candidates against a read-only HTTPS JSON-RPC endpoint. It verifies chain ID, transaction receipt status, and an exact token/recipient/raw-amount Transfer log match, then reports block and confirmation evidence.
+
+Run:
+```bash
+python lostasset_intelligence.py --input candidates.json --rpc-url https://YOUR-READ-ONLY-EVM-RPC --min-confirmations 12 --out lostasset-report.json
+```
+
+Input is a JSON array containing `chain_id`, `tx_hash`, `token_address`, `recipient`, and `amount_raw` per candidate. See `LOST_ASSET_INTELLIGENCE.md`.
+
+**Critical limitation:** this is not a chain-wide wallet scanner and does not determine who owns an address, whether a transfer was mistaken, whether assets are recoverable or abandoned, or whether the company is entitled to them. It does not access wallets, use keys, sign, sweep, bridge, or submit transactions. A matching event is an investigation lead only; ownership and any recovery route require separate verification.
+
+
+### Bounded public-chain discovery (experimental)
+
+The module also supports a narrowly bounded scan of explicitly supplied ERC-20 token contracts. It checks `Transfer` logs over at most 2,000 blocks, then checks whether each recipient had contract bytecode at the event block. This produces `CONTRACT_RECIPIENT_REVIEW_LEAD` records only; smart contracts routinely custody legitimate assets, so these are not classified as lost, abandoned, recoverable, or company-owned.
+
+Example:
+```bash
+python lostasset_intelligence.py --rpc-url https://YOUR-READ-ONLY-EVM-RPC --chain-id 42161 --token-address 0xYOUR_TOKEN --scan-from-block 500000000 --scan-to-block 500000100 --out discovery-report.json
+```
+Repeat `--token-address` for up to 10 token contracts. Use small ranges and respect provider rate limits. The scan is not a full-chain or all-token indexer.
+
+
+Multi-network bounded mode (up to 5 operator-configured EVM networks):
+```bash
+python lostasset_intelligence.py --network-config networks.json --out multi-network-report.json
+```
+Each network has its own HTTPS read-only RPC, verified chain ID, explicit token list and maximum 2,000-block range. See [Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md). This is not a full-chain indexer and does not infer ownership or authorize asset transfers.
+
+
+Multi-network scans require a chain-specific `token_registry` entry for every selected token. The registry records symbol, decimals, HTTPS provenance URL and review date; it is an operator-maintained audit trail, not automatic token verification. Unregistered tokens are blocked. See [the Lost Asset Intelligence design](LOST_ASSET_INTELLIGENCE.md) for the JSON format.
+
+
+### Token-list candidate import
+
+The experimental `token_registry_import.py` utility can import a chain-filtered HTTPS token list into an audit-friendly candidate file. Imported entries are always pending and unapproved. The scanner requires explicit human approval plus the source SHA-256 digest; see [Lost Asset Intelligence](LOST_ASSET_INTELLIGENCE.md). The importer does not certify token authenticity or identify lost funds.

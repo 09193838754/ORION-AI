@@ -19,7 +19,7 @@ REPORT_DIR = ROOT / "reports"
 REPORT_PATH = REPORT_DIR / "guardian-health.json"
 COMPILE_TARGETS = [
     "scanner.py", "proofflow.py", "intelligence.py", "ingest.py",
-    "proofflow_release.py", "rpc_verifier.py", "rpc_dual_verifier.py", "guardian.py",
+    "proofflow_release.py", "rpc_verifier.py", "rpc_dual_verifier.py", "lostasset_intelligence.py", "guardian.py",
 ]
 
 

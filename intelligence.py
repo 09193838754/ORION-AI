@@ -28,7 +28,10 @@ def analyze(authorizations: list[dict[str, Any]],
     receipt_hashes = {str(r.get("tx_hash") or "").strip().lower()
                       for r in receipts if str(r.get("tx_hash") or "").strip()}
     orphan_hashes = sorted(receipt_hashes - auth_hashes)
-    missing_hash_receipts = [(index, r) for index, r in enumerate(receipts, start=1)\n                             if not str(r.get("tx_hash") or "").strip()]
+    missing_hash_receipts = [
+        (index, r) for index, r in enumerate(receipts, start=1)
+        if not str(r.get("tx_hash") or "").strip()
+    ]
 
     queue = []
     for item in base["results"]:

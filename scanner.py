@@ -26,9 +26,26 @@ def fetch(query: str, token: str | None) -> list[dict]:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = Request(f"{API}?{params}", headers=headers)
-    with urlopen(req, timeout=25) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    return payload.get("items", [])
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urlopen(req, timeout=25) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            return payload.get("items", [])
+        except HTTPError as exc:
+            last_error = exc
+            # Retry only transient/rate-limit responses; do not loop on bad queries or auth errors.
+            if exc.code not in {403, 429, 500, 502, 503, 504} or attempt == 2:
+                raise
+            retry_after = exc.headers.get("Retry-After")
+            delay = min(int(retry_after), 10) if retry_after and retry_after.isdigit() else 2 ** attempt
+            time.sleep(delay)
+        except (URLError, TimeoutError) as exc:
+            last_error = exc
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+    raise last_error or RuntimeError("GitHub issue search failed after retries")
 def score(item: dict, body: str, labels: list[str], now: dt.datetime) -> tuple[int, list[str]]:
     points, evidence = 0, []
     if any("bounty" in x or "reward" in x for x in labels):

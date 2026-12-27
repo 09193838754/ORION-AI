@@ -230,7 +230,7 @@ def validate_token_registry(config: dict) -> dict:
             symbol = str(entry["symbol"]).strip()
             decimals = int(entry["decimals"])
             source_url = str(entry["source_url"])
-            checked_on = str(entry["checked_on"])
+            checked_on = str(entry["checked_on"])\n            approved = entry["approved"]\n            source_sha256 = str(entry["source_sha256"])
         except (KeyError, TypeError, ValueError):
             raise CandidateError("registry entry requires chain_id, address, symbol, decimals, source_url and checked_on") from None
         if chain_id <= 0 or not ADDRESS.fullmatch(address):

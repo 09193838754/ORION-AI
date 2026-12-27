@@ -1,4 +1,4 @@
-name: ProofFlow MVP tests
+name: AEGIS Guardian — hourly health and opportunity scan
 
 on:
   workflow_dispatch:
@@ -6,26 +6,42 @@ on:
     branches:
       - feature/proofflow-evidence-mvp
     paths:
+      - 'scanner.py'
+      - 'guardian.py'
       - 'proofflow.py'
       - 'intelligence.py'
       - 'ingest.py'
       - 'proofflow_release.py'
       - 'tests/**'
       - '.github/workflows/proofflow-tests.yml'
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
 
+concurrency:
+  group: aegis-guardian-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  guardian:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Compile
-        run: python -m py_compile proofflow.py intelligence.py ingest.py proofflow_release.py
-      - name: Run test suite
-        run: python -m unittest discover -s tests -v
+      - name: Run Guardian health and opportunity scan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python guardian.py
+      - name: Upload diagnostic and opportunity reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-guardian-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 30

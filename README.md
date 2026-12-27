@@ -27,18 +27,21 @@ python proofflow_release.py \
 
 The output contains `report.json`, `report.md`, and `SHA256SUMS.txt`.
 
-## 3. On-chain Verifier — independent Arbitrum One receipt check
+## 3. On-chain Verifier — configurable EVM receipt check
 
-The new read-only verifier checks a supplied ERC-20 payment claim against an Arbitrum One JSON-RPC endpoint. It confirms the network chain ID, retrieves the transaction receipt, checks successful execution, and searches the receipt logs for an exact token-contract / recipient / raw-amount Transfer event.
+The read-only verifier checks a supplied ERC-20 payment claim against a configured EVM JSON-RPC endpoint. It confirms the expected chain ID, retrieves the transaction receipt, checks successful execution, and searches the receipt logs for an exact token-contract / recipient / raw-amount Transfer event. Arbitrum One is the default; other EVM networks can be selected by supplying their chain ID and a matching HTTPS RPC endpoint.
 
 Input JSON is an array of records with `tx_hash`, `token_address`, `recipient`, and `amount_raw`:
 ```bash
 python rpc_verifier.py --receipts receipts.json --out onchain-verification.json
+
+# Example: Polygon PoS (chain ID 137); use a trusted Polygon HTTPS RPC endpoint
+python rpc_verifier.py --receipts receipts.json --chain-id 137 --rpc-url https://YOUR-POLYGON-RPC
 ```
 
 The default endpoint is the public Arbitrum One RPC at `https://arb1.arbitrum.io/rpc`. An alternative HTTPS endpoint can be passed with `--rpc-url`. Do not put credentials in the URL. The verifier never requests wallet access or signs/submits transactions.
 
-Possible outcomes include `VERIFIED_ONCHAIN`, `MISMATCH_ONCHAIN`, `FAILED_ONCHAIN`, `UNKNOWN`, `RPC_ERROR`, and `NOT_EVALUABLE`. A successful transfer event proves only that the specified ERC-20 transfer appears in the returned receipt; it does not prove DAO authorization, payer identity, or legal entitlement. RPC results should be cross-checked with an independent provider for high-value cases. Native-asset transfers and internal calls are not evaluated.
+The verifier supports EVM-compatible networks that expose standard JSON-RPC receipts and ERC-20 Transfer logs; it does not automatically discover networks or validate token registries. Possible outcomes include `VERIFIED_ONCHAIN`, `MISMATCH_ONCHAIN`, `FAILED_ONCHAIN`, `UNKNOWN`, `RPC_ERROR`, and `NOT_EVALUABLE`. A successful transfer event proves only that the specified ERC-20 transfer appears in the returned receipt; it does not prove DAO authorization, payer identity, or legal entitlement. RPC results should be cross-checked with an independent provider for high-value cases. Native-asset transfers and internal calls are not evaluated.
 
 ## 4. Guardian — safe health supervisor
 

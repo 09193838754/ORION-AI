@@ -153,28 +153,41 @@ def discover_contract_receipts(rpc_url: str, chain_id: int, from_block: int,
     leads = []
     seen = set()
     for token, log in raw_logs:
+        # Treat RPC log payloads as untrusted; independently verify the filter result.
+        if not isinstance(log, dict) or str(log.get("address", "")).lower() != token.lower():
+            continue
         topics = log.get("topics") or []
-        if len(topics) < 3:
+        if (len(topics) < 3
+                or str(topics[0]).lower() != TRANSFER_TOPIC
+                or not HEX32.fullmatch(str(topics[1]))
+                or not HEX32.fullmatch(str(topics[2]))):
+            continue
+        tx_hash = str(log.get("transactionHash", ""))
+        log_index = str(log.get("logIndex", ""))
+        block_number = str(log.get("blockNumber", ""))
+        amount_data = str(log.get("data", ""))
+        if (not HEX32.fullmatch(tx_hash)
+                or not re.fullmatch(r"0x[0-9a-fA-F]+", log_index)
+                or not re.fullmatch(r"0x[0-9a-fA-F]+", block_number)
+                or not re.fullmatch(r"0x[0-9a-fA-F]{64}", amount_data)):
             continue
         recipient_topic = str(topics[2])
-        if not HEX32.fullmatch(recipient_topic):
-            continue
         recipient = "0x" + recipient_topic[-40:]
         if recipient.lower() == "0x" + "0" * 40:
             continue
-        key = (str(log.get("transactionHash", "")).lower(), str(log.get("logIndex", "")).lower())
+        key = (tx_hash.lower(), log_index.lower())
         if key in seen:
             continue
         seen.add(key)
-        code = rpc_call(rpc_url, "eth_getCode", [recipient, log.get("blockNumber", "latest")])
-        if code and code != "0x":
+        code = rpc_call(rpc_url, "eth_getCode", [recipient, block_number])
+        if isinstance(code, str) and code.startswith("0x") and code != "0x":
             leads.append({
                 "status": "CONTRACT_RECIPIENT_REVIEW_LEAD",
                 "token_address": token,
                 "recipient_contract": recipient,
-                "tx_hash": log.get("transactionHash"),
-                "block_number": int(log.get("blockNumber", "0x0"), 16),
-                "amount_raw": str(int(log.get("data", "0x0"), 16)),
+                "tx_hash": tx_hash,
+                "block_number": int(block_number, 16),
+                "amount_raw": str(int(amount_data, 16)),
                 "evidence": "ERC20 Transfer event to an address with contract bytecode at the event block",
                 "ownership_proven": False,
                 "recoverability_proven": False,

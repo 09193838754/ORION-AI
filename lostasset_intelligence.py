@@ -113,9 +113,97 @@ def analyze_candidate(candidate: dict, rpc_url: str, min_confirmations: int = 12
     }
 
 
+
+MAX_SCAN_BLOCK_SPAN = 2000
+MAX_SCAN_TOKENS = 10
+
+
+def discover_contract_receipts(rpc_url: str, chain_id: int, from_block: int,
+                               to_block: int, token_addresses: list[str]) -> dict:
+    """Find ERC-20 transfers to contract addresses in a bounded block window.
+
+    These are investigation leads only: contracts commonly custody legitimate
+    assets, so this function never labels funds lost, abandoned, or claimable.
+    """
+    if not rpc_url.startswith("https://"):
+        raise CandidateError("RPC endpoint must use HTTPS")
+    if chain_id <= 0 or from_block < 0 or to_block < from_block:
+        raise CandidateError("invalid chain or block range")
+    if to_block - from_block + 1 > MAX_SCAN_BLOCK_SPAN:
+        raise CandidateError(f"block range exceeds {MAX_SCAN_BLOCK_SPAN} blocks")
+    if not token_addresses or len(token_addresses) > MAX_SCAN_TOKENS:
+        raise CandidateError(f"provide 1 to {MAX_SCAN_TOKENS} token addresses")
+    if any(not ADDRESS.fullmatch(str(a)) for a in token_addresses):
+        raise CandidateError("every token address must be a 20-byte hex address")
+
+    observed_chain = int(rpc_call(rpc_url, "eth_chainId", []), 16)
+    if observed_chain != chain_id:
+        raise CandidateError(f"chain ID mismatch: expected {chain_id}, observed {observed_chain}")
+
+    raw_logs = []
+    for token in token_addresses:
+        logs = rpc_call(rpc_url, "eth_getLogs", [{
+            "fromBlock": hex(from_block),
+            "toBlock": hex(to_block),
+            "address": token,
+            "topics": [TRANSFER_TOPIC]
+        }])
+        raw_logs.extend((token, log) for log in logs or [])
+
+    leads = []
+    seen = set()
+    for token, log in raw_logs:
+        topics = log.get("topics") or []
+        if len(topics) < 3:
+            continue
+        recipient_topic = str(topics[2])
+        if not HEX32.fullmatch(recipient_topic):
+            continue
+        recipient = "0x" + recipient_topic[-40:]
+        if recipient.lower() == "0x" + "0" * 40:
+            continue
+        key = (str(log.get("transactionHash", "")).lower(), str(log.get("logIndex", "")).lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        code = rpc_call(rpc_url, "eth_getCode", [recipient, log.get("blockNumber", "latest")])
+        if code and code != "0x":
+            leads.append({
+                "status": "CONTRACT_RECIPIENT_REVIEW_LEAD",
+                "token_address": token,
+                "recipient_contract": recipient,
+                "tx_hash": log.get("transactionHash"),
+                "block_number": int(log.get("blockNumber", "0x0"), 16),
+                "amount_raw": str(int(log.get("data", "0x0"), 16)),
+                "evidence": "ERC20 Transfer event to an address with contract bytecode at the event block",
+                "ownership_proven": False,
+                "recoverability_proven": False,
+                "company_entitlement_proven": False,
+                "interpretation": "Contract custody is common and is not evidence of lost or abandoned funds."
+            })
+    return {
+        "chain_id": chain_id,
+        "from_block": from_block,
+        "to_block": to_block,
+        "token_contracts_scanned": len(token_addresses),
+        "transfer_logs_examined": len(raw_logs),
+        "candidate_leads": leads,
+        "limitations": [
+            "Bounded scan of only the explicitly supplied token contracts and block range.",
+            "A contract recipient is not necessarily a stuck or lost asset.",
+            "No ownership, abandonment, recoverability, or company entitlement is inferred.",
+            "RPC data is from one configured provider and is not independently consensus-verified."
+        ]
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True, help="JSON array of operator-supplied candidate transfers")
+    parser.add_argument("--input", help="JSON array of operator-supplied candidate transfers")
+    parser.add_argument("--scan-from-block", type=int, help="Start block for bounded contract-recipient discovery")
+    parser.add_argument("--scan-to-block", type=int, help="End block for bounded contract-recipient discovery")
+    parser.add_argument("--chain-id", type=int, help="Expected EVM chain ID for discovery mode")
+    parser.add_argument("--token-address", action="append", default=[], help="ERC-20 contract to scan; repeat up to 10 times")
     parser.add_argument("--rpc-url", required=True, help="HTTPS read-only EVM JSON-RPC endpoint")
     parser.add_argument("--min-confirmations", type=int, default=12)
     parser.add_argument("--out", default="lostasset-report.json")
@@ -123,6 +211,15 @@ def main() -> int:
     if args.min_confirmations < 1:
         parser.error("--min-confirmations must be at least 1")
     try:
+        if args.scan_from_block is not None or args.scan_to_block is not None:
+            if args.scan_from_block is None or args.scan_to_block is None or args.chain_id is None:
+                parser.error("discovery mode requires --chain-id, --scan-from-block and --scan-to-block")
+            payload = {"product": "AEGIS Lost Asset Intelligence", "mode": "READ_ONLY_BOUNDED_DISCOVERY", **discover_contract_receipts(args.rpc_url, args.chain_id, args.scan_from_block, args.scan_to_block, args.token_address)}
+            Path(args.out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            print(json.dumps({"out": args.out, "candidate_count": len(payload["candidate_leads"])}, indent=2))
+            return 0
+        if not args.input:
+            parser.error("provide --input or bounded discovery arguments")
         candidates = json.loads(Path(args.input).read_text(encoding="utf-8"))
         if not isinstance(candidates, list):
             raise CandidateError("input must be a JSON array")

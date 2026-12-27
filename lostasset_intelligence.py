@@ -275,7 +275,7 @@ def main() -> int:
     parser.add_argument("--scan-to-block", type=int, help="End block for bounded contract-recipient discovery")
     parser.add_argument("--chain-id", type=int, help="Expected EVM chain ID for discovery mode")
     parser.add_argument("--token-address", action="append", default=[], help="ERC-20 contract to scan; repeat up to 10 times")
-    parser.add_argument("--rpc-url", required=True, help="HTTPS read-only EVM JSON-RPC endpoint")
+    parser.add_argument("--rpc-url", help="HTTPS read-only EVM JSON-RPC endpoint (single-network modes)")
     parser.add_argument("--min-confirmations", type=int, default=12)
     parser.add_argument("--out", default="lostasset-report.json")
     args = parser.parse_args()
@@ -291,6 +291,8 @@ def main() -> int:
             total = sum(len(item.get("candidate_leads", [])) for item in payload["network_results"])
             print(json.dumps({"out": args.out, "network_count": payload["network_count"], "candidate_count": total}, indent=2))
             return 0 if all(item["status"] == "SCAN_COMPLETED" for item in payload["network_results"]) else 1
+        if not args.rpc_url:
+            parser.error("single-network mode requires --rpc-url")
         if args.scan_from_block is not None or args.scan_to_block is not None:
             if args.scan_from_block is None or args.scan_to_block is None or args.chain_id is None:
                 parser.error("discovery mode requires --chain-id, --scan-from-block and --scan-to-block")

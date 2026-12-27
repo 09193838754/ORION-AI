@@ -2,8 +2,21 @@ name: AEGIS Guardian — hourly health and opportunity scan
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'scanner.py'
+      - 'guardian.py'
+      - 'proofflow.py'
+      - 'intelligence.py'
+      - 'ingest.py'
+      - 'proofflow_release.py'
+      - 'tests/**'
+      - '.github/workflows/proofflow-tests.yml'
   push:
     branches:
+      - main
       - feature/proofflow-evidence-mvp
     paths:
       - 'scanner.py'

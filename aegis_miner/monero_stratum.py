@@ -30,13 +30,15 @@ class PoolJob:
     height: int | None
 
     @property
-    def nonce_offset(self) -> None:
-        """Deliberately unset: blob layouts/nonce offsets vary by algorithm/version."""
+    def nonce_offset(self) -> int | None:
+        """XMRig's audited default RandomX offset, only for explicit rx/0 jobs."""
+        if self.algorithm == "rx/0" and len(self.blob_hex) >= 86:
+            return 39
         return None
 
     @property
     def worker_target256_be(self) -> None:
-        """Deliberately unset: 4-byte pool target needs consensus-correct conversion."""
+        """Pool targets use a separate 64-bit XMRig-compatible comparison."""
         return None
 
 
@@ -129,23 +131,37 @@ def parse_submit_response(message: dict[str, Any], *, expected_id: int | str) ->
     return isinstance(result, dict) and result.get("status") == "OK"
 
 
+def pool_target_to_xmrig_u64(target_hex_le: str) -> int:
+    """Expand a four-byte little-endian pool target like XMRig Job::setTarget."""
+    if not isinstance(target_hex_le, str) or len(target_hex_le) != 8 or not _HEX.fullmatch(target_hex_le):
+        raise StratumProtocolError("pool target must be exactly four bytes of hex")
+    target32 = int.from_bytes(bytes.fromhex(target_hex_le), "little")
+    if target32 == 0:
+        raise StratumProtocolError("pool target must be non-zero")
+    return 0xFFFFFFFFFFFFFFFF // (0xFFFFFFFF // target32)
+
+
 def worker_compatibility(job: PoolJob) -> dict[str, Any]:
-    """Fail closed until nonce layout and pool-target conversion are implemented."""
-    blockers = [
-        "pool target is 4-byte little-endian; native worker currently requires a 32-byte threshold",
-        "native worker compares a full 256-bit byte sequence, while the audited XMRig RandomX path compares the upper 64-bit hash word against a 64-bit target; these semantics are not interchangeable",
-        "nonce offset must be derived and verified for this exact blob/algorithm version",
-    ]
+    """Check only the audited rx/0 + four-byte target + nonce layout contract."""
+    blockers = []
+    if job.algorithm != "rx/0":
+        blockers.append("algorithm marker must be explicitly rx/0")
     if not job.seed_hash_hex:
         blockers.append("job has no RandomX seed_hash")
-    if job.algorithm not in (None, "rx/0", "randomx"):
-        blockers.append(f"unsupported algorithm marker: {job.algorithm}")
+    if job.nonce_offset is None:
+        blockers.append("rx/0 blob is too short for the audited nonce field at offset 39")
+    try:
+        pool_target_to_xmrig_u64(job.target_hex_le)
+    except StratumProtocolError as exc:
+        blockers.append(str(exc))
     return {
-        "compatible_for_native_scan": False,
+        "compatible_for_native_scan": not blockers,
+        "worker_target_hex_le": job.target_hex_le if not blockers else None,
+        "worker_target64": pool_target_to_xmrig_u64(job.target_hex_le) if not blockers else None,
         "worker_target256_be": None,
-        "nonce_offset": None,
+        "nonce_offset": job.nonce_offset if not blockers else None,
         "blockers": blockers,
-        "notice": "No native scan or share submission is authorized by this parser.",
+        "notice": "Compatibility only; no pool connection or share submission is performed.",
     }
 
 

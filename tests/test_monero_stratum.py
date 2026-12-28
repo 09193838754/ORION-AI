@@ -3,7 +3,7 @@ import unittest
 
 from aegis_miner.monero_stratum import (
     StratumProtocolError, parse_job_notification, parse_login_response,
-    parse_message, parse_submit_response, worker_compatibility, StratumJobTracker,
+    parse_message, parse_submit_response, worker_compatibility, StratumJobTracker,\n    pool_target_to_xmrig_u64,
 )
 
 BLOB = "00" * 76
@@ -31,8 +31,10 @@ class MoneroStratumParserTests(unittest.TestCase):
         job = parse_job_notification({"method": "job", "params": JOB})
         compatibility = worker_compatibility(job)
         self.assertIsNone(job.worker_target256_be)
-        self.assertFalse(compatibility["compatible_for_native_scan"])
-        self.assertTrue(any("upper 64-bit hash word" in item for item in compatibility["blockers"]))
+        self.assertTrue(compatibility["compatible_for_native_scan"])
+        self.assertEqual(compatibility["nonce_offset"], 39)
+        self.assertEqual(compatibility["worker_target_hex_le"], "b88d0600")
+        self.assertEqual(compatibility["worker_target64"], pool_target_to_xmrig_u64("b88d0600"))
 
     def test_rejects_bad_target_size(self):
         bad = {**JOB, "target": "ff" * 32}
@@ -96,6 +98,21 @@ class MoneroStratumParserTests(unittest.TestCase):
         self.assertEqual(tracker.session.session_id, "session-2")
         self.assertEqual(tracker.current_job.job_id, "job-new")
         self.assertEqual(tracker.generation, 2)
+
+    def test_pool_target_expansion_matches_audited_integer_formula(self):
+        target32 = int.from_bytes(bytes.fromhex("b88d0600"), "little")
+        expected = 0xFFFFFFFFFFFFFFFF // (0xFFFFFFFF // target32)
+        self.assertEqual(pool_target_to_xmrig_u64("b88d0600"), expected)
+
+    def test_pool_target_zero_is_rejected(self):
+        with self.assertRaises(StratumProtocolError):
+            pool_target_to_xmrig_u64("00000000")
+
+    def test_missing_algorithm_or_seed_fails_closed(self):
+        no_algo = parse_job_notification({"method": "job", "params": {**JOB, "algo": None}})
+        self.assertFalse(worker_compatibility(no_algo)["compatible_for_native_scan"])
+        no_seed = parse_job_notification({"method": "job", "params": {**JOB, "seed_hash": None}})
+        self.assertFalse(worker_compatibility(no_seed)["compatible_for_native_scan"])
 
 
 if __name__ == "__main__":

@@ -32,6 +32,7 @@ class MoneroStratumParserTests(unittest.TestCase):
         compatibility = worker_compatibility(job)
         self.assertIsNone(job.worker_target256_be)
         self.assertFalse(compatibility["compatible_for_native_scan"])
+        self.assertTrue(any("upper 64-bit hash word" in item for item in compatibility["blockers"]))
 
     def test_rejects_bad_target_size(self):
         bad = {**JOB, "target": "ff" * 32}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "chain_id": 42161,
+  "registry_note": "Evidence-record fingerprints are SHA-256 hashes of the canonical metadata strings documented in PR19, not hashes of remote webpage bytes. Re-check source pages before production use.",
+  "contracts": [
+    {
+      "chain_id": 42161,
+      "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+      "name": "Uniswap V3 USDC/WETH 0.05% Pool",
+      "category": "DEX_POOL",
+      "source_url": "https://eyeto.com/dex/arbitrum/0xc6962004f452be9203591991d15f6b388e09e8d0",
+      "checked_on": "2026-12-28",
+      "source_sha256": "79dd0be62d2d834deb6b0463d63408cb5e070eb685361075a012c330eec9320f"
+    },
+    {
+      "chain_id": 42161,
+      "address": "0x2df1c51e09aecf9cacb7bc98cb1742757f163df7",
+      "name": "Hyperliquid Deposit Bridge 2",
+      "category": "BRIDGE",
+      "source_url": "https://blockscan.com/tx/0x13e1937b07fe034cec2b387401983dc1195136c7732356bd8908c73988c73d64",
+      "checked_on": "2026-12-28",
+      "source_sha256": "59e12f1508fc697681e370dfa52e270545385761c0b8cc14e8dae18196821396"
+    }
+  ]
+}

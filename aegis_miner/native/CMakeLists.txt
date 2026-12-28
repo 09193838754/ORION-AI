@@ -39,5 +39,6 @@ endif()
 # Pure C++ tests for pool-target conversion/comparison; no RandomX dependency.
 enable_testing()
 add_executable(aegis_pow_target_test ../../tests/native/test_pow_target.cpp)
+target_include_directories(aegis_pow_target_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(aegis_pow_target_test PRIVATE -Wall -Wextra -Werror)
 add_test(NAME aegis_pow_target_test COMMAND aegis_pow_target_test)

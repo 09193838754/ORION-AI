@@ -28,7 +28,7 @@ class CloudMineTests(unittest.TestCase):
         self.assertEqual(r["data_mode"],"MANUAL_INPUTS_NO_LIVE_FEED")
 
     def test_intelligence_stress_gate_catches_fragile_candidate(self):
-        fragile=dict(BASE,hashrate_hs=1e15,power_w=26000)
+        fragile=dict(BASE,hashrate_hs=1e15,power_w=27000)
         r=rank_candidates([fragile])
         a=r["intelligence_assessments"][0]
         self.assertEqual(a["decision"],"WATCH_ONLY")

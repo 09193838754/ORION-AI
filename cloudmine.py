@@ -51,15 +51,106 @@ def evaluate_candidate(record):
     net=gross-pool_fee-power_cost
     return {"coin":coin,"algorithm":profile["algorithm"],"hardware_class":hardware,"status":"POSITIVE_ESTIMATE" if net>0 else "NON_POSITIVE_ESTIMATE","expected_coins_per_day":coins_day,"gross_usd_per_day":gross,"pool_fee_usd_per_day":pool_fee,"electricity_kwh_per_day":energy,"electricity_usd_per_day":power_cost,"estimated_net_usd_per_day":net,"assumptions":"All network, reward, price, hashrate and power inputs are operator-supplied estimates.","mining_enabled":False,"profile_notes":profile["notes"]}
 
+def _intelligence_assessment(record, baseline, index):
+    """Conservative decision layer; advisory only and never starts mining."""
+    base = {
+        "candidate_index": index,
+        "coin": baseline.get("coin", str(record.get("coin", "")).upper()),
+        "baseline_status": baseline.get("status"),
+        "confidence": "LOW_OPERATOR_SUPPLIED_INPUTS",
+        "data_mode": "MANUAL_INPUTS_NO_LIVE_FEED",
+        "autonomous_execution_enabled": False,
+    }
+    if baseline.get("status") != "POSITIVE_ESTIMATE":
+        return {**base, "decision": "DO_NOT_MINE", "reason": "Baseline estimate is not positive."}
+
+    stressed = dict(record)
+    stressed["price_usd"] = float(record["price_usd"]) * 0.90
+    stressed["network_hashrate_hs"] = float(record["network_hashrate_hs"]) * 1.10
+    stressed["power_w"] = float(record["power_w"]) * 1.05
+    stressed["electricity_usd_kwh"] = float(record["electricity_usd_kwh"]) * 1.10
+    stressed["pool_fee_pct"] = min(float(record["pool_fee_pct"]) + 1.0, 99.99)
+    stress_result = evaluate_candidate(stressed)
+
+    gross = float(baseline["gross_usd_per_day"])
+    net = float(baseline["estimated_net_usd_per_day"])
+    energy = float(baseline["electricity_kwh_per_day"])
+    margin_pct = (net / gross * 100.0) if gross > 0 else 0.0
+    fee_adjusted_revenue = gross - float(baseline["pool_fee_usd_per_day"])
+    break_even_electricity = (fee_adjusted_revenue / energy) if energy > 0 else None
+    stress_net = float(stress_result.get("estimated_net_usd_per_day", 0.0))
+
+    if stress_result.get("status") == "POSITIVE_ESTIMATE" and margin_pct >= 10.0:
+        decision = "ELIGIBLE_FOR_HUMAN_REVIEW"
+        reason = "Positive base estimate survives the conservative stress scenario; verify live inputs and hardware before any operation."
+    else:
+        decision = "WATCH_ONLY"
+        reason = "The estimate is too fragile under conservative price, network, power, electricity and fee changes."
+
+    return {
+        **base,
+        "decision": decision,
+        "reason": reason,
+        "estimated_net_usd_per_day": round(net, 8),
+        "net_margin_pct": round(margin_pct, 4),
+        "stress_net_usd_per_day": round(stress_net, 8),
+        "stress_assumptions": {
+            "coin_price_change_pct": -10.0,
+            "network_hashrate_change_pct": 10.0,
+            "power_change_pct": 5.0,
+            "electricity_price_change_pct": 10.0,
+            "pool_fee_increase_percentage_points": 1.0,
+        },
+        "break_even_electricity_usd_kwh": (
+            round(break_even_electricity, 8) if break_even_electricity is not None else None
+        ),
+        "autonomous_execution_enabled": False,
+    }
+
+
 def rank_candidates(records):
     if not isinstance(records,list): raise InputError("input JSON must be an array")
-    results=[]; errors=[]
+    results=[]; errors=[]; intelligence=[]
     for i,record in enumerate(records):
-        try: results.append(evaluate_candidate(record))
-        except InputError as exc: errors.append({"index":i,"error":str(exc)})
+        try:
+            result=evaluate_candidate(record)
+            results.append(result)
+            intelligence.append(_intelligence_assessment(record,result,i))
+        except InputError as exc:
+            errors.append({"index":i,"error":str(exc)})
     ranked=sorted(results,key=lambda x:x.get("estimated_net_usd_per_day",float("-inf")),reverse=True)
     positives=[x for x in ranked if x.get("status")=="POSITIVE_ESTIMATE"]
-    return {"product":"AEGIS CloudMine X","mode":"READ_ONLY_ECONOMIC_ANALYSIS","mining_execution_enabled":False,"candidate_count":len(records),"valid_result_count":len(results),"input_error_count":len(errors),"ranked_candidates":ranked,"input_errors":errors,"best_positive_estimate":positives[0] if positives else None,"limitations":["Estimate only; not a mining result or guaranteed profit.","Free GitHub Actions and free Colab are not persistent mining infrastructure and must not be used to bypass acceptable-use limits.","Network hashrate, difficulty, rewards, prices, pool fees and electricity costs change.","No hardware, pool, wallet, payout or cloud account is accessed.","Use independently verified current inputs and authorized compute."]}
+    eligible=sum(1 for x in intelligence if x.get("decision")=="ELIGIBLE_FOR_HUMAN_REVIEW")
+    watch=sum(1 for x in intelligence if x.get("decision")=="WATCH_ONLY")
+    return {
+        "product":"AEGIS CloudMine X",
+        "mode":"READ_ONLY_MINING_INTELLIGENCE",
+        "mining_execution_enabled":False,
+        "autonomous_execution_enabled":False,
+        "data_mode":"MANUAL_INPUTS_NO_LIVE_FEED",
+        "confidence":"LOW_OPERATOR_SUPPLIED_INPUTS",
+        "candidate_count":len(records),
+        "valid_result_count":len(results),
+        "input_error_count":len(errors),
+        "ranked_candidates":ranked,
+        "intelligence_assessments":intelligence,
+        "decision_summary":{
+            "eligible_for_human_review":eligible,
+            "watch_only":watch,
+            "do_not_mine":sum(1 for x in intelligence if x.get("decision")=="DO_NOT_MINE"),
+        },
+        "input_errors":errors,
+        "best_positive_estimate":positives[0] if positives else None,
+        "limitations":[
+            "Advisory estimates only; not a mining result or guaranteed profit.",
+            "All inputs are operator-supplied; no live network, price, pool or hardware telemetry is fetched.",
+            "Stress testing is deterministic and cannot model all network, pool, tax, hardware or market risks.",
+            "DOGE merged-mining rewards require pool-specific accounting and are not modeled separately.",
+            "Free GitHub Actions and free Colab are not persistent mining infrastructure and must not be used to bypass acceptable-use limits.",
+            "No hardware, pool, wallet, payout or cloud account is accessed.",
+            "Human verification and owned or explicitly authorized compute are required before any real mining.",
+        ],
+    }
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

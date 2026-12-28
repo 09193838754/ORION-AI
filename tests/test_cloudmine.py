@@ -20,6 +20,20 @@ class CloudMineTests(unittest.TestCase):
         with self.assertRaises(InputError): evaluate_candidate(dict(BASE,coin="FAKE"))
     def test_ranking(self):
         r=rank_candidates([dict(BASE,hashrate_hs=1e10),BASE]); self.assertEqual(r["valid_result_count"],2); self.assertEqual(r["best_positive_estimate"]["coin"],"ZEC"); self.assertFalse(r["mining_execution_enabled"])
+    def test_intelligence_marks_robust_candidate_for_human_review(self):
+        r=rank_candidates([BASE])
+        a=r["intelligence_assessments"][0]
+        self.assertEqual(a["decision"],"ELIGIBLE_FOR_HUMAN_REVIEW")
+        self.assertFalse(a["autonomous_execution_enabled"])
+        self.assertEqual(r["data_mode"],"MANUAL_INPUTS_NO_LIVE_FEED")
+
+    def test_intelligence_stress_gate_catches_fragile_candidate(self):
+        fragile=dict(BASE,hashrate_hs=1e15,power_w=26000)
+        r=rank_candidates([fragile])
+        a=r["intelligence_assessments"][0]
+        self.assertEqual(a["decision"],"WATCH_ONLY")
+        self.assertLess(a["stress_net_usd_per_day"],0)
+
     def test_malformed_record_reported(self):
         r=rank_candidates([{"coin":"ZEC"}]); self.assertEqual(r["input_error_count"],1); self.assertIsNone(r["best_positive_estimate"])
 

@@ -20,7 +20,7 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         self.assertIn("shared.found.store(true, std::memory_order_relaxed)", source)
         self.assertIn("if (thread.joinable()) thread.join();", source)
         self.assertNotIn("curl_easy", source)
-        self.assertNotIn("stratum", source.lower())
+        self.assertNotIn("socket(", source.lower())
 
     def test_upstream_randomx_known_answer_vector_is_wired_into_ci(self):
         cmake = pathlib.Path("aegis_miner/native/CMakeLists.txt").read_text()

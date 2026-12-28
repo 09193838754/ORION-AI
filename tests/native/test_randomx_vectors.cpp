@@ -25,8 +25,6 @@ int main() {
     constexpr char input[] = "This is a test";
     constexpr char expected_v1[] =
         "639183aae1bf4c9a35884cb46b09cad9175f04efd7684e7262a0ac1c2f0b4e3f";
-    constexpr char expected_v2[] =
-        "22ec6b861b3eb23686b2efbad69513c967ecfce80983df66c9c5b4fbfb4cdb6f";
 
     randomx_cache* cache = randomx_alloc_cache(RANDOMX_FLAG_DEFAULT);
     if (cache == nullptr) {
@@ -49,13 +47,12 @@ int main() {
     randomx_destroy_vm(vm);
     randomx_release_cache(cache);
 
-    if (actual != expected_v1 && actual != expected_v2) {
+    if (actual != expected_v1) {
         std::cerr << "FAIL: upstream RandomX vector mismatch\n"
                   << "actual=" << actual << "\n";
         return 1;
     }
 
-    std::cout << "PASS: official RandomX vector (" 
-              << (actual == expected_v1 ? "V1" : "V2") << ")\n";
+    std::cout << "PASS: pinned RandomX default V1 vector\n";
     return 0;
 }

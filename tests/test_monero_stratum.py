@@ -3,7 +3,8 @@ import unittest
 
 from aegis_miner.monero_stratum import (
     StratumProtocolError, parse_job_notification, parse_login_response,
-    parse_message, parse_submit_response, worker_compatibility, StratumJobTracker,\n    pool_target_to_xmrig_u64,
+    parse_message, parse_submit_response, worker_compatibility, StratumJobTracker,
+    pool_target_to_xmrig_u64,
 )
 
 BLOB = "00" * 76

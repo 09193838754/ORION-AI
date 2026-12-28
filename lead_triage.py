@@ -129,6 +129,10 @@ def triage_candidate_leads(candidate_leads: list[dict], chain_id: int,
             )
             known_excluded.append(item)
         else:
+            item["triage_status"] = "UNCLASSIFIED_CONTRACT_REVIEW"
+            item["triage_reason"] = (
+                "No chain-specific registry match; retain for manual evidence review only."
+            )
             retained.append(item)
 
     return {

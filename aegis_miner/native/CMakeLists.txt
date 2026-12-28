@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(aegis_sha256d_worker LANGUAGES CXX)
 
+enable_testing()
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -36,7 +38,7 @@ if(RANDOMX_INCLUDE_DIR AND RANDOMX_LIBRARY)
   # correctness test only; it does not connect to a pool or mine for payout.
   add_executable(aegis_randomx_vector_test ../../tests/native/test_randomx_vectors.cpp)
   target_include_directories(aegis_randomx_vector_test PRIVATE ${RANDOMX_INCLUDE_DIR})
-  target_link_libraries(aegis_randomx_vector_test PRIVATE ${RANDOMX_LIBRARY})
+  target_link_libraries(aegis_randomx_vector_test PRIVATE ${RANDOMX_LIBRARY} Threads::Threads)
   add_test(NAME aegis_randomx_vector_test COMMAND aegis_randomx_vector_test)
 else()
   message(STATUS "RandomX development library not found; skipping optional CPU backend and vector test")
@@ -44,7 +46,6 @@ endif()
 
 
 # Pure C++ tests for pool-target conversion/comparison; no RandomX dependency.
-enable_testing()
 add_executable(aegis_pow_target_test ../../tests/native/test_pow_target.cpp)
 target_include_directories(aegis_pow_target_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(aegis_pow_target_test PRIVATE -Wall -Wextra -Werror)

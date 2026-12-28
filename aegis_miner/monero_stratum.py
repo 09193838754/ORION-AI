@@ -1,8 +1,8 @@
 """Strict, transport-independent parser for Monero-style JSON-RPC Stratum messages.
 
 This module only parses newline-delimited messages. It opens no sockets and
-never submits shares. Pool target is retained in its native 4-byte form:
-it is NOT interchangeable with the RandomX worker's 32-byte target.
+never submits shares. Pool target is retained in its native 4-byte form and handled by a dedicated
+XMRig-compatible 64-bit comparison mode in the native RandomX worker.
 """
 from __future__ import annotations
 

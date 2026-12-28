@@ -29,3 +29,12 @@ jobs:
           HEADER=$(python -c "print('00' * 76)")
           TARGET=$(python -c "print('ff' * 32)")
           python -m aegis_miner.cluster_runner --header "$HEADER" --target "$TARGET" --start 0 --stop 16 --workers 2 --chunk-size 4 --allow-local-cpu-scan
+      - name: Measure real-thread and chunk configurations
+        run: |
+          python -m aegis_miner.benchmark --binary ./build/aegis_sha256d_worker --nonce-count 250000 --threads 1,2 --chunks 4096,65536 --output aegis-calibration.json --allow-local-cpu-scan
+      - name: Upload calibration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-native-calibration
+          path: aegis-calibration.json
+          retention-days: 7

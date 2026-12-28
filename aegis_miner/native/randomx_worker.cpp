@@ -62,7 +62,9 @@ bool meets_target(const Digest& digest, const Target& target) {
         // Match the audited XMRig RandomX check on little-endian platforms:
         // uint64_t(hash + 24) < expanded pool target.
         std::uint64_t hash_word = 0;
-        std::memcpy(&hash_word, digest.data() + 24, sizeof(hash_word));
+        for (unsigned int i = 0; i < 8; ++i) {
+            hash_word |= static_cast<std::uint64_t>(digest[24 + i]) << (8 * i);
+        }
         return hash_word < target.pool_target64;
     }
     for (int i = RANDOMX_HASH_SIZE - 1; i >= 0; --i) {
@@ -174,9 +176,6 @@ int main(int argc, char** argv) {
             throw std::invalid_argument("threads must be between 1 and 256");
         if (chunk == 0 || chunk > kNonceSpace)
             throw std::invalid_argument("chunk size must be between 1 and 2^32");
-
-        Digest target_le{};
-        std::reverse_copy(target_bytes.begin(), target_bytes.end(), target_le.begin());
 
         // Light mode: cache only, no multi-gigabyte dataset allocation.
         cache = randomx_alloc_cache(RANDOMX_FLAG_DEFAULT);

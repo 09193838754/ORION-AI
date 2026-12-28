@@ -4,7 +4,6 @@ This is an operator-invoked finite-range scanner, not a daemon or pool miner.
 It requires explicit acknowledgement and never starts on import.
 """
 from __future__ import annotations
-
 import argparse
 import concurrent.futures
 import os
@@ -12,9 +11,7 @@ import re
 import subprocess
 import threading
 from pathlib import Path
-
 from aegis_miner.virtual_cluster import Virtual100CoreCoordinator
-
 
 def parse_output(output: str) -> dict:
     values = {}
@@ -26,11 +23,8 @@ def parse_output(output: str) -> dict:
         raise RuntimeError("native worker returned incomplete output")
     return values
 
-
 def run_cluster(binary: Path, header: str, target: str, start: int, stop: int,
                 workers: int, chunk_size: int) -> dict:
-    if not binary.is_file():
-        raise FileNotFoundError(f"native worker not found: {binary}")
     if not re.fullmatch(r"[0-9a-fA-F]{152}", header):
         raise ValueError("header must be exactly 76 bytes (152 hex chars)")
     if not re.fullmatch(r"[0-9a-fA-F]{64}", target):
@@ -38,12 +32,15 @@ def run_cluster(binary: Path, header: str, target: str, start: int, stop: int,
     cpu_limit = os.cpu_count() or 1
     if not (1 <= workers <= min(100, cpu_limit)):
         raise ValueError(f"workers must be between 1 and {min(100, cpu_limit)} on this host")
+    if chunk_size <= 0 or not (0 <= start < stop <= 2**32):
+        raise ValueError("invalid chunk size or nonce range")
+    if not binary.is_file():
+        raise FileNotFoundError(f"native worker not found: {binary}")
     coordinator = Virtual100CoreCoordinator(
         nonce_start=start, nonce_stop=stop, chunk_size=chunk_size,
-        virtual_slots=100, available_workers=workers,
-    )
+        virtual_slots=100, available_workers=workers)
     stop_event = threading.Event()
-    results = []
+    results, errors = [], []
     results_lock = threading.Lock()
 
     def worker_loop(worker_id: str):
@@ -54,27 +51,23 @@ def run_cluster(binary: Path, header: str, target: str, start: int, stop: int,
             cmd = [str(binary), header, target, str(lease.start),
                    str(lease.stop), "1", str(chunk_size)]
             try:
-                completed = subprocess.run(
-                    cmd, check=True, capture_output=True, text=True, timeout=3600
-                )
+                completed = subprocess.run(cmd, check=True, capture_output=True,
+                                           text=True, timeout=3600)
                 result = parse_output(completed.stdout)
                 found_nonce = int(result["nonce"]) if result["result"] == "FOUND" else None
                 coordinator.complete(worker_id, lease.lease_id,
                                      int(result["hashes_checked"]), found_nonce)
                 with results_lock:
                     results.append({"worker": worker_id, "lease": lease.lease_id,
-                                    "start": lease.start, "stop": lease.stop,
-                                    **result})
+                                    "start": lease.start, "stop": lease.stop, **result})
                 if found_nonce is not None:
                     stop_event.set()
                     return
             except Exception:
-                # subprocess.run has reaped/killed a timed-out child before this
-                # lease is reclaimed. Other active workers remain independent.
+                # subprocess.run reaps a timed-out child before returning.
                 coordinator.reclaim(worker_id, lease.lease_id)
                 raise
 
-    errors = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [pool.submit(worker_loop, f"cpu-{i:02d}") for i in range(workers)]
         for future in concurrent.futures.as_completed(futures):
@@ -87,7 +80,6 @@ def run_cluster(binary: Path, header: str, target: str, start: int, stop: int,
         raise RuntimeError("; ".join(errors))
     return {"scheduler": coordinator.status, "worker_results": results,
             "notice": "finite local scan only; no pool, share submission, wallet or payout"}
-
 
 def main():
     parser = argparse.ArgumentParser(description="AEGIS bounded native worker orchestrator")
@@ -113,7 +105,6 @@ def main():
         print("WORKER " + " ".join(f"{k}={v}" for k, v in item.items()))
     print("SCHEDULER " + " ".join(f"{k}={v}" for k, v in result["scheduler"].items()))
     print("NOTICE " + result["notice"])
-
 
 if __name__ == "__main__":
     main()

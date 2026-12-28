@@ -14,6 +14,9 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         source = pathlib.Path("aegis_miner/native/randomx_worker.cpp").read_text()
         self.assertIn("stop > kNonceSpace", source)
         self.assertIn("randomx_calculate_hash", source)
+        self.assertIn("pool_target32", source)
+        self.assertIn("digest.data() + 24", source)
+        self.assertIn("0xFFFFFFFFFFFFFFFFULL / divisor", source)
         self.assertNotIn("curl_easy", source)
         self.assertNotIn("stratum", source.lower())
 

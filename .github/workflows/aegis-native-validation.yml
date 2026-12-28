@@ -17,12 +17,21 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libssl-dev
+          sudo apt-get install -y cmake g++ libssl-dev git
+      - name: Build pinned upstream RandomX dependency
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/tevador/RandomX.git randomx-src
+          git -C randomx-src checkout --detach d59ab5814c99799dd9505cb317cbbb9062c11fde
+          cmake -S randomx-src -B randomx-build -DARCH=default -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/randomx-install"
+          cmake --build randomx-build --target randomx --parallel 2
+          cmake --install randomx-build
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
-      - name: Build native worker
+      - name: Build native worker and run RandomX reference vector
         run: |
-          cmake -S aegis_miner/native -B build -DCMAKE_BUILD_TYPE=Release
+          cmake -S aegis_miner/native -B build -DCMAKE_BUILD_TYPE=Release \
+            -DRANDOMX_INCLUDE_DIR="$GITHUB_WORKSPACE/randomx-install/include" \
+            -DRANDOMX_LIBRARY="$GITHUB_WORKSPACE/randomx-install/lib/librandomx.a"
           cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
       - name: Run bounded orchestrator smoke test

@@ -35,9 +35,10 @@ class LeadTriageTests(unittest.TestCase):
 
     def test_known_contract_is_labeled_not_cleared(self):
         result = triage_candidate_leads([BASE], 42161, registry())
-        lead = result["financial_review_leads"][0]
-        self.assertEqual(lead["triage_status"], "KNOWN_CONTRACT_REVIEW")
+        lead = result["known_contract_excluded"][0]
+        self.assertEqual(lead["triage_status"], "KNOWN_PROTOCOL_EXCLUDED")
         self.assertEqual(lead["known_contract"]["name"], "Example Protocol")
+        self.assertFalse(lead["financial_review_eligible"])
         self.assertFalse(lead["ownership_proven"])
         self.assertFalse(lead["recoverability_proven"])
         self.assertFalse(lead["company_entitlement_proven"])

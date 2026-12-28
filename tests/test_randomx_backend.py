@@ -30,7 +30,8 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         self.assertIn("add_test(NAME aegis_randomx_vector_test", cmake)
         self.assertIn("randomx_calculate_hash", vector)
         self.assertIn("639183aae1bf4c9a35884cb46b09cad9", vector)
-        self.assertIn("22ec6b861b3eb23686b2efbad69513c9", vector)
+        self.assertIn("actual != expected_v1", vector)
+        self.assertNotIn("expected_v2", vector)
         self.assertIn("d59ab5814c99799dd9505cb317cbbb9062c11fde", workflow)
         self.assertIn("ctest --test-dir build --output-on-failure", workflow)
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, json, math, sys
 from pathlib import Path
+from quantum_optimizer import optimize_candidates
 
 COINS = {
     "ZEC": {"algorithm": "Equihash 200,9", "hardware": "ASIC", "notes": "Competitive Zcash mining generally requires Equihash ASIC hardware."},
@@ -141,6 +142,7 @@ def rank_candidates(records):
         },
         "input_errors":errors,
         "best_positive_estimate":positives[0] if positives else None,
+        "quantum_inspired_optimization":optimize_candidates(intelligence),
         "limitations":[
             "Advisory estimates only; not a mining result or guaranteed profit.",
             "All inputs are operator-supplied; no live network, price, pool or hardware telemetry is fetched.",

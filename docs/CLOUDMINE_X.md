@@ -48,3 +48,9 @@ The report also produces an advisory decision for each valid candidate:
 The downside scenario applies a 10% coin-price decline, 10% network-hashrate increase, 5% power increase, 10% electricity-price increase, and a 1 percentage-point pool-fee increase. It also reports an estimated break-even electricity price.
 
 This is a transparent rules-based decision layer, not machine learning and not an autonomous miner. It uses only operator-supplied values, labels confidence as low, and does not fetch live data. A human must verify current network metrics, price, pool payout rules, actual hardware hashrate and measured power before acting. DOGE merged-mining payout accounting remains outside this MVP.
+
+
+## Quantum-inspired optimizer (v1)
+CloudMine X now includes a QUBO-style one-hot candidate selector implemented with classical simulated annealing. It only considers candidates that passed the conservative stress gate and have positive stress-scenario net estimates. It returns one candidate for human review or `NO_SAFE_CANDIDATE`.
+
+This is quantum-inspired mathematical optimization executed on an ordinary classical CPU. It does not use a quantum computer, is not a trained AI model, does not fetch live data, and does not start mining. The optimizer is a decision-support experiment; benchmark it against a simple deterministic ranking before relying on it.

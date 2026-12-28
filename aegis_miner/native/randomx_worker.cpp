@@ -7,6 +7,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <cstring>
 #include <exception>
 #include <functional>
 #include <iomanip>
@@ -50,10 +51,23 @@ std::uint64_t parse_u64(const std::string& value, const char* name) {
     return parsed;
 }
 
-bool meets_target_le(const Digest& digest, const Digest& target_le) {
+struct Target {
+    bool pool_u32_le{false};
+    Digest full_le{};
+    std::uint64_t pool_target64{0};
+};
+
+bool meets_target(const Digest& digest, const Target& target) {
+    if (target.pool_u32_le) {
+        // Match the audited XMRig RandomX check on little-endian platforms:
+        // uint64_t(hash + 24) < expanded pool target.
+        std::uint64_t hash_word = 0;
+        std::memcpy(&hash_word, digest.data() + 24, sizeof(hash_word));
+        return hash_word < target.pool_target64;
+    }
     for (int i = RANDOMX_HASH_SIZE - 1; i >= 0; --i) {
-        if (digest[static_cast<std::size_t>(i)] < target_le[static_cast<std::size_t>(i)]) return true;
-        if (digest[static_cast<std::size_t>(i)] > target_le[static_cast<std::size_t>(i)]) return false;
+        if (digest[static_cast<std::size_t>(i)] < target.full_le[static_cast<std::size_t>(i)]) return true;
+        if (digest[static_cast<std::size_t>(i)] > target.full_le[static_cast<std::size_t>(i)]) return false;
     }
     return true;
 }
@@ -75,7 +89,7 @@ struct Shared {
 };
 
 void worker(randomx_vm* vm, const std::vector<unsigned char>& blob,
-            std::size_t nonce_offset, const Digest& target_le,
+            std::size_t nonce_offset, const Target& target,
             std::uint64_t stop, std::uint64_t chunk, Shared& shared) {
     // Each thread receives its own VM, allocated before threads are launched.
     auto input = blob;
@@ -95,7 +109,7 @@ void worker(randomx_vm* vm, const std::vector<unsigned char>& blob,
             Digest digest{};
             randomx_calculate_hash(vm, input.data(), input.size(), digest.data());
             ++local_hashes;
-            if (meets_target_le(digest, target_le)) {
+            if (meets_target(digest, target)) {
                 bool expected = false;
                 if (shared.found.compare_exchange_strong(expected, true, std::memory_order_relaxed)) {
                     std::lock_guard<std::mutex> lock(shared.result_mutex);
@@ -113,7 +127,7 @@ void worker(randomx_vm* vm, const std::vector<unsigned char>& blob,
 int main(int argc, char** argv) {
     if (argc != 8 && argc != 9) {
         std::cerr << "Usage: aegis_randomx_worker <blob_hex> <seed_key_hex> <nonce_offset> "
-                     "<target256_be_hex> <start_nonce> <stop_nonce_exclusive> <threads> [chunk_size]\n";
+                     "<target_hex (4-byte pool LE or legacy 32-byte BE)> <start_nonce> <stop_nonce_exclusive> <threads> [chunk_size]\n";
         return 2;
     }
 
@@ -133,8 +147,27 @@ int main(int argc, char** argv) {
             throw std::invalid_argument("blob must be 4..4096 bytes and contain the 4-byte nonce field");
         if (seed.empty() || seed.size() > 60)
             throw std::invalid_argument("RandomX seed key must contain 1..60 bytes");
-        if (target_bytes.size() != RANDOMX_HASH_SIZE)
-            throw std::invalid_argument("target must be exactly 32 bytes");
+        Target target{};
+        if (target_bytes.size() == 4) {
+            // Monero-style Stratum target: four bytes, little-endian uint32.
+            const std::uint32_t pool_target32 =
+                static_cast<std::uint32_t>(target_bytes[0]) |
+                (static_cast<std::uint32_t>(target_bytes[1]) << 8) |
+                (static_cast<std::uint32_t>(target_bytes[2]) << 16) |
+                (static_cast<std::uint32_t>(target_bytes[3]) << 24);
+            if (pool_target32 == 0)
+                throw std::invalid_argument("pool target must be non-zero");
+            const std::uint64_t divisor = 0xFFFFFFFFULL / pool_target32;
+            if (divisor == 0)
+                throw std::invalid_argument("pool target expansion divisor is zero");
+            target.pool_u32_le = true;
+            target.pool_target64 = 0xFFFFFFFFFFFFFFFFULL / divisor;
+        } else if (target_bytes.size() == RANDOMX_HASH_SIZE) {
+            // Legacy local benchmark mode: 32-byte big-endian target.
+            std::reverse_copy(target_bytes.begin(), target_bytes.end(), target.full_le.begin());
+        } else {
+            throw std::invalid_argument("target must be 4-byte pool LE or 32-byte legacy BE");
+        }
         if (start >= stop || stop > kNonceSpace)
             throw std::invalid_argument("nonce range must satisfy 0 <= start < stop <= 2^32");
         if (thread_count == 0 || thread_count > 256)
@@ -167,7 +200,7 @@ int main(int argc, char** argv) {
         workers.reserve(static_cast<std::size_t>(thread_count));
         for (auto* vm : vms) {
             workers.emplace_back(worker, vm, std::cref(blob), nonce_offset,
-                                 std::cref(target_le), stop, chunk, std::ref(shared));
+                                 std::cref(target), stop, chunk, std::ref(shared));
         }
         for (auto& thread : workers) thread.join();
         for (auto* vm : vms) randomx_destroy_vm(vm);

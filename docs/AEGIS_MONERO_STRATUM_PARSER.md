@@ -10,6 +10,7 @@ client.
 - Validation of job id, blob hex/size, four-byte target, optional 32-byte
   RandomX seed hash, optional algorithm marker, and height.
 - Explicit separation of pool target bytes from the native worker's target.
+- A small in-memory job tracker: login required before notifications, changed jobs replace the active job, identical notifications are no-ops, and relogin resets the active session.
 
 ## Critical compatibility gate
 Common Monero-style Stratum examples send `target` as four bytes, e.g.
@@ -22,6 +23,10 @@ Likewise, nonce offset is not guessed: blob layouts can vary by algorithm and
 network version. A job is therefore marked NOT compatible for native scanning
 until target conversion and the nonce field are independently implemented and
 verified against authoritative test vectors.
+
+## Job tracker semantics
+
+The tracker applies notifications in arrival order and increments a local generation only when the active job changes. It does not claim to detect stale/out-of-order notifications because the parsed protocol messages provide no universal monotonic sequence number. It is an in-memory state helper only; it performs no scheduling or hashing.
 
 ## Not implemented
 No TCP/TLS sockets, pool URL, wallet login, credentials, keepalive, job

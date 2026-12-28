@@ -1,0 +1,39 @@
+name: AEGIS HyperRoute scheduled validation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-hyperroute-scheduled
+  cancel-in-progress: true
+
+jobs:
+  validate-and-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout HyperRoute MVP
+        uses: actions/checkout@v4
+        with:
+          ref: aegis-hyperroute-mvp
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run full unit test suite
+        run: python -m unittest discover -s tests -v
+      - name: Run read-only Arbitrum health probe
+        run: python -m hyperroute.monitor
+      - name: Upload health evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegis-hyperroute-health-${{ github.run_id }}
+          path: hyperroute-health.json
+          if-no-files-found: ignore
+          retention-days: 7

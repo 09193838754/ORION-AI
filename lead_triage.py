@@ -85,6 +85,7 @@ def triage_candidate_leads(candidate_leads: list[dict], chain_id: int,
     registry = _validate_registry(known_contracts or [])
     retained = []
     excluded_zero = []
+    known_excluded = []
     malformed = []
 
     for index, lead in enumerate(candidate_leads):
@@ -130,25 +131,38 @@ def triage_candidate_leads(candidate_leads: list[dict], chain_id: int,
             item["triage_reason"] = (
                 "No chain-specific verified registry match; manual investigation required."
             )
-        retained.append(item)
+        if known:
+            item["triage_status"] = "KNOWN_PROTOCOL_EXCLUDED"
+            item["financial_review_eligible"] = False
+            item["triage_reason"] = (
+                "Address matches a provenance-recorded known protocol contract; "
+                "excluded from the lost-asset candidate queue, but retained for audit. "
+                "This label does not prove the specific transfer was intended or legitimate."
+            )
+            known_excluded.append(item)
+        else:
+            retained.append(item)
 
     return {
-        "product": "AEGIS PR17 Evidence Triage",
+        "product": "AEGIS PR19 Known-Contract Filter",
         "mode": "READ_ONLY",
         "chain_id": chain_id,
         "input_count": len(candidate_leads),
         "financial_review_lead_count": len(retained),
+        "known_contract_excluded_count": len(known_excluded),
         "zero_value_excluded_count": len(excluded_zero),
         "malformed_count": len(malformed),
         "financial_review_leads": retained,
+        "known_contract_excluded": known_excluded,
         "zero_value_excluded": excluded_zero,
         "malformed_items": malformed,
         "limitations": [
             "A contract-recipient event is not proof of lost, abandoned, stuck, or recoverable assets.",
-            "Known-contract labels depend on operator-curated registry provenance and may become stale.",
+            "Known-contract exclusions depend on operator-curated evidence records and may become stale; excluded items remain visible for audit.",
             "Registry matching does not prove that a specific transfer was legitimate or intended.",
             "No ownership, claimant authority, legal entitlement, or company entitlement is inferred.",
             "No wallet, private key, signature, transaction, or asset transfer is used.",
-            "Current token balance and later outflows are not evaluated by this triage-only module."
+            "Current token balance and later outflows are not evaluated by this triage-only module.",
+            "Known-contract exclusion is a queue-management decision, not a finding of ownership, intent, or legal status."
         ]
     }

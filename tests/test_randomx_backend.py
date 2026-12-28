@@ -14,11 +14,17 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         source = pathlib.Path("aegis_miner/native/randomx_worker.cpp").read_text()
         self.assertIn("stop > kNonceSpace", source)
         self.assertIn("randomx_calculate_hash", source)
-        self.assertIn("pool_target32", source)
-        self.assertIn("digest[24 + i]", source)
-        self.assertIn("0xFFFFFFFFFFFFFFFFULL / divisor", source)
+        self.assertIn("aegis::pow::pool_target_u64", source)
+        self.assertIn("aegis::pow::hash_meets_pool_target", source)
         self.assertNotIn("curl_easy", source)
         self.assertNotIn("stratum", source.lower())
+
+    def test_pool_target_helpers_are_included_in_native_validation(self):
+        helper = pathlib.Path("aegis_miner/native/pow_target.hpp").read_text()
+        cmake = pathlib.Path("aegis_miner/native/CMakeLists.txt").read_text()
+        self.assertIn("digest[24 + i]", helper)
+        self.assertIn("0xFFFFFFFFFFFFFFFFULL / divisor", helper)
+        self.assertIn("add_test(NAME aegis_pow_target_test", cmake)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,9 @@ name: AEGIS native and intelligence validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/aegis-virtual-100-core-orchestrator-v1
 
 permissions:
   contents: read

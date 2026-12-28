@@ -37,3 +37,14 @@ All hashrates must use the same unit (H/s). This simplified estimator does not m
 python cloudmine.py --input examples/cloudmine_candidates.example.json --out cloudmine-report.json
 
 Example values are illustrative, not live network data. A positive estimate is not proof of achievable revenue.
+
+
+## Intelligence decision layer (v1)
+The report also produces an advisory decision for each valid candidate:
+- `ELIGIBLE_FOR_HUMAN_REVIEW`: base estimate is positive, the deterministic downside scenario remains positive, and base net margin is at least 10%.
+- `WATCH_ONLY`: the base estimate is positive but fails the downside robustness gate.
+- `DO_NOT_MINE`: the base estimate is not positive or is hardware-incompatible.
+
+The downside scenario applies a 10% coin-price decline, 10% network-hashrate increase, 5% power increase, 10% electricity-price increase, and a 1 percentage-point pool-fee increase. It also reports an estimated break-even electricity price.
+
+This is a transparent rules-based decision layer, not machine learning and not an autonomous miner. It uses only operator-supplied values, labels confidence as low, and does not fetch live data. A human must verify current network metrics, price, pool payout rules, actual hardware hashrate and measured power before acting. DOGE merged-mining payout accounting remains outside this MVP.

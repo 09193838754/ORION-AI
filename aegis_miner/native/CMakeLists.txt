@@ -31,8 +31,15 @@ if(RANDOMX_INCLUDE_DIR AND RANDOMX_LIBRARY)
     target_compile_options(aegis_randomx_worker PRIVATE -O3)
   endif()
   message(STATUS "AEGIS RandomX CPU backend enabled")
+
+  # Known-answer test against the upstream RandomX C API. This is a local
+  # correctness test only; it does not connect to a pool or mine for payout.
+  add_executable(aegis_randomx_vector_test ../../tests/native/test_randomx_vectors.cpp)
+  target_include_directories(aegis_randomx_vector_test PRIVATE ${RANDOMX_INCLUDE_DIR})
+  target_link_libraries(aegis_randomx_vector_test PRIVATE ${RANDOMX_LIBRARY})
+  add_test(NAME aegis_randomx_vector_test COMMAND aegis_randomx_vector_test)
 else()
-  message(STATUS "RandomX development library not found; skipping optional CPU backend")
+  message(STATUS "RandomX development library not found; skipping optional CPU backend and vector test")
 endif()
 
 

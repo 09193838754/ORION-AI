@@ -182,11 +182,25 @@ int main(int argc, char** argv) {
         }
         std::vector<std::thread> workers;
         workers.reserve(static_cast<std::size_t>(thread_count));
-        for (auto* vm : vms) {
-            workers.emplace_back(worker, vm, std::cref(blob), nonce_offset,
-                                 std::cref(target), stop, chunk, std::ref(shared));
+        try {
+            for (auto* vm : vms) {
+                workers.emplace_back(worker, vm, std::cref(blob), nonce_offset,
+                                     std::cref(target), stop, chunk, std::ref(shared));
+            }
+        } catch (...) {
+            // std::thread destruction while joinable calls std::terminate.
+            // Stop already-started workers, join them, and release every VM
+            // before propagating a thread-creation failure.
+            shared.found.store(true, std::memory_order_relaxed);
+            for (auto& thread : workers) {
+                if (thread.joinable()) thread.join();
+            }
+            for (auto* vm : vms) randomx_destroy_vm(vm);
+            throw;
         }
-        for (auto& thread : workers) thread.join();
+        for (auto& thread : workers) {
+            if (thread.joinable()) thread.join();
+        }
         for (auto* vm : vms) randomx_destroy_vm(vm);
         const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
         const auto hashes = shared.hashes.load();

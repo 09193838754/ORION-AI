@@ -12,7 +12,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 D = Decimal
-BLOCKS_PER_DAY = D("720")
+SECONDS_PER_DAY = D("86400")
 SATOSHI_XMR = D("0.000000000000000001")
 
 
@@ -70,7 +70,7 @@ def estimate(data: ProfitabilityInput, minimum_profit_usd_day: Decimal = D("0"))
     if uptime > 100:
         raise ValueError("uptime_percent cannot exceed 100")
 
-    expected_xmr = reward * BLOCKS_PER_DAY * (hashrate / difficulty) * (uptime / 100)
+    expected_xmr = reward * SECONDS_PER_DAY * (hashrate / difficulty) * (uptime / 100)
     gross = expected_xmr * price
     pool_cost = gross * pool_fee / 100
     electricity_cost = (watts / 1000) * 24 * electricity * (uptime / 100)

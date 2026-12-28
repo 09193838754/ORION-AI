@@ -15,3 +15,22 @@ if(MSVC)
 else()
   target_compile_options(aegis_sha256d_worker PRIVATE -O3)
 endif()
+
+
+# RandomX is an optional CPU-oriented proof-of-work backend. The SHA-256d
+# reference worker remains buildable when RandomX development files are absent.
+find_path(RANDOMX_INCLUDE_DIR randomx.h)
+find_library(RANDOMX_LIBRARY NAMES randomx)
+if(RANDOMX_INCLUDE_DIR AND RANDOMX_LIBRARY)
+  add_executable(aegis_randomx_worker randomx_worker.cpp)
+  target_include_directories(aegis_randomx_worker PRIVATE ${RANDOMX_INCLUDE_DIR})
+  target_link_libraries(aegis_randomx_worker PRIVATE ${RANDOMX_LIBRARY} Threads::Threads)
+  if(MSVC)
+    target_compile_options(aegis_randomx_worker PRIVATE /O2)
+  else()
+    target_compile_options(aegis_randomx_worker PRIVATE -O3)
+  endif()
+  message(STATUS "AEGIS RandomX CPU backend enabled")
+else()
+  message(STATUS "RandomX development library not found; skipping optional CPU backend")
+endif()

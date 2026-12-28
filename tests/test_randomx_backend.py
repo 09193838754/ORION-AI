@@ -22,6 +22,18 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         self.assertNotIn("curl_easy", source)
         self.assertNotIn("stratum", source.lower())
 
+    def test_upstream_randomx_known_answer_vector_is_wired_into_ci(self):
+        cmake = pathlib.Path("aegis_miner/native/CMakeLists.txt").read_text()
+        vector = pathlib.Path("tests/native/test_randomx_vectors.cpp").read_text()
+        workflow = pathlib.Path(".github/workflows/aegis-native-validation.yml").read_text()
+        self.assertIn("aegis_randomx_vector_test", cmake)
+        self.assertIn("add_test(NAME aegis_randomx_vector_test", cmake)
+        self.assertIn("randomx_calculate_hash", vector)
+        self.assertIn("639183aae1bf4c9a35884cb46b09cad9", vector)
+        self.assertIn("22ec6b861b3eb23686b2efbad69513c9", vector)
+        self.assertIn("d59ab5814c99799dd9505cb317cbbb9062c11fde", workflow)
+        self.assertIn("ctest --test-dir build --output-on-failure", workflow)
+
     def test_pool_target_helpers_are_included_in_native_validation(self):
         helper = pathlib.Path("aegis_miner/native/pow_target.hpp").read_text()
         cmake = pathlib.Path("aegis_miner/native/CMakeLists.txt").read_text()

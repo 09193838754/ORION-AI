@@ -92,5 +92,5 @@ class LeadTriageTests(unittest.TestCase):
         self.assertFalse(lead["company_entitlement_proven"])
 
 
-if __ (name__ == "__main__"):
+if __name__ == "__main__":
     unittest.main()

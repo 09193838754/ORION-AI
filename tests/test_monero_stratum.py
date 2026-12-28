@@ -3,7 +3,7 @@ import unittest
 
 from aegis_miner.monero_stratum import (
     StratumProtocolError, parse_job_notification, parse_login_response,
-    parse_message, parse_submit_response, worker_compatibility,
+    parse_message, parse_submit_response, worker_compatibility, StratumJobTracker,
 )
 
 BLOB = "00" * 76
@@ -58,6 +58,43 @@ class MoneroStratumParserTests(unittest.TestCase):
     def test_rejects_oversized_message(self):
         with self.assertRaises(StratumProtocolError):
             parse_message(" " * (64 * 1024 + 1))
+
+
+    def test_tracker_requires_login_before_job_notifications(self):
+        tracker = StratumJobTracker()
+        with self.assertRaises(StratumProtocolError):
+            tracker.accept_notification({"method": "job", "params": JOB})
+
+    def test_tracker_applies_login_job_and_replaces_changed_job(self):
+        tracker = StratumJobTracker()
+        login = {"id": 1, "error": None, "result": {
+            "id": "session-1", "status": "OK", "job": JOB}}
+        tracker.accept_login(login)
+        self.assertEqual(tracker.generation, 1)
+        self.assertEqual(tracker.current_job.job_id, "job-1")
+
+        # An identical notification is a no-op.
+        self.assertFalse(tracker.accept_notification({"method": "job", "params": JOB}))
+        self.assertEqual(tracker.generation, 1)
+
+        replacement = {**JOB, "job_id": "job-2", "height": 4}
+        changed = tracker.accept_notification({"method": "job", "params": replacement})
+        self.assertTrue(changed)
+        self.assertEqual(tracker.current_job.job_id, "job-2")
+        self.assertEqual(tracker.generation, 2)
+
+    def test_tracker_relogin_replaces_session_and_job(self):
+        tracker = StratumJobTracker()
+        first = {"id": 1, "error": None, "result": {
+            "id": "session-1", "status": "OK", "job": JOB}}
+        tracker.accept_login(first)
+        second_job = {**JOB, "job_id": "job-new"}
+        second = {"id": 1, "error": None, "result": {
+            "id": "session-2", "status": "OK", "job": second_job}}
+        tracker.accept_login(second)
+        self.assertEqual(tracker.session.session_id, "session-2")
+        self.assertEqual(tracker.current_job.job_id, "job-new")
+        self.assertEqual(tracker.generation, 2)
 
 
 if __name__ == "__main__":

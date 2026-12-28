@@ -1,7 +1,7 @@
 # AEGIS ProofFlow — Product Brief
 
 **Category:** DAO treasury evidence reconciliation and payment-verification workpapers  
-**Status:** supervised early-stage MVP; paid pilot available subject to fit, written scope, and quote  
+**Status:** supervised early-stage MVP; paid pilot is not yet open pending release validation  
 **Primary network for first pilot:** Arbitrum One (42161)
 
 ## The problem
@@ -43,7 +43,7 @@ An optional, separately scoped EVM ERC-20 receipt check can compare a supplied c
 No price, delivery SLA, or payment address is pre-approved in this brief. No customer, contract, or revenue is claimed until verified.
 
 ## Technical evidence
-The current main branch includes Guardian health checks, OmniScan public opportunity discovery, ProofFlow reconciliation, an EVM receipt verifier, and dual-RPC corroboration logic. The reported Colab run on 2026-12-27 passed compilation and 47 unit tests and found 358 unverified leads. Those leads are not customers or revenue, and the report reflects one execution rather than continuous monitoring.
+The current main branch includes Guardian health checks, OmniScan public opportunity discovery, ProofFlow reconciliation, an EVM receipt verifier, and dual-RPC corroboration logic. A Colab run on 2026-12-27 passed compilation and 47 unit tests on the then-current main revision. Subsequent candidate changes in PR #14 have not yet passed CI. The 358 opportunity leads from that run are unverified leads, not customers or revenue; the report reflects one execution rather than continuous monitoring.
 
 ## Links
 - Repository: https://github.com/09193838754/ORION-AI

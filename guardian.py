@@ -95,7 +95,7 @@ def main() -> int:
 
     payload = {
         "product": "AEGIS Guardian",
-        "version": "0.2.2",
+        "version": "0.2.3",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "overall_status": overall,
         "checks": checks,
@@ -120,7 +120,8 @@ def main() -> int:
     REPORT_PATH.write_text(encoded, encoding="utf-8")
     digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
     print(json.dumps({"status": overall, "report": str(REPORT_PATH), "sha256": digest}))
-    return 1 if overall == "FAIL" else 0
+    # CI must not report green when the Guardian explicitly reports DEGRADED.
+    return 0 if overall == "HEALTHY" else 1
 
 
 if __name__ == "__main__":

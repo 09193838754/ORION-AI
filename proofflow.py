@@ -29,30 +29,46 @@ def _canonical_hash(payload: dict[str, Any]) -> str:
 
 def reconcile(authorizations: list[dict[str, Any]],
               receipts: list[dict[str, Any]]) -> dict[str, Any]:
-    """Match authorization rows to supplied receipt rows using exact tx hash.
+    """Match rows by transaction hash and retain every row with a missing hash.
 
-    Required authorization keys: authorization_id, tx_hash, chain_id,
-    token_address, recipient, amount_raw.
-    Required receipt keys: tx_hash, chain_id, token_address, recipient,
-    amount_raw, block_number, success.
+    Missing transaction hashes are not grouped together: each affected row is
+    independently marked NOT_EVALUABLE so one malformed row cannot hide another.
+    Receipt rows without hashes are surfaced separately by the intelligence triage.
     """
     auth_by_hash: dict[str, list[dict[str, Any]]] = {}
     receipt_by_hash: dict[str, list[dict[str, Any]]] = {}
+    missing_hash_auth: list[dict[str, Any]] = []
     for row in authorizations:
-        auth_by_hash.setdefault(_norm(row.get("tx_hash")), []).append(row)
+        tx_hash = _norm(row.get("tx_hash"))
+        if tx_hash:
+            auth_by_hash.setdefault(tx_hash, []).append(row)
+        else:
+            missing_hash_auth.append(row)
     for row in receipts:
-        receipt_by_hash.setdefault(_norm(row.get("tx_hash")), []).append(row)
+        tx_hash = _norm(row.get("tx_hash"))
+        if tx_hash:
+            receipt_by_hash.setdefault(tx_hash, []).append(row)
 
     results = []
+    for auth in missing_hash_auth:
+        record = {
+            "authorization_id": auth.get("authorization_id"),
+            "tx_hash": None,
+            "status": "NOT_EVALUABLE",
+            "reasons": ["missing transaction hash; row retained for human review"],
+            "differences": ["tx_hash"],
+            "source_scope": "operator-supplied sanitized records; no live RPC verification performed",
+        }
+        record["evidence_sha256"] = _canonical_hash(record)
+        results.append(record)
+
     for tx_hash in sorted(auth_by_hash):
         auth_rows = auth_by_hash[tx_hash]
         chain_receipts = receipt_by_hash.get(tx_hash, [])
         status = "UNKNOWN"
         reasons: list[str] = []
         differences: list[str] = []
-        if not tx_hash:
-            status, reasons = "NOT_EVALUABLE", ["missing transaction hash"]
-        elif len(auth_rows) != 1 or len(chain_receipts) > 1:
+        if len(auth_rows) != 1 or len(chain_receipts) > 1:
             status, reasons = "AMBIGUOUS", ["duplicate authorization or receipt hash"]
         elif not chain_receipts:
             status, reasons = "UNKNOWN", ["no receipt supplied; absence is not proof of non-payment"]
@@ -69,8 +85,7 @@ def reconcile(authorizations: list[dict[str, Any]],
                     raise ValueError
             except (TypeError, ValueError):
                 differences.append("invalid_block_number")
-            success = receipt.get("success") is True
-            if not success:
+            if receipt.get("success") is not True:
                 differences.append("receipt_not_confirmed_success")
             if differences:
                 status, reasons = "PARTIAL", ["receipt exists but required fields do not fully agree"]
@@ -79,7 +94,7 @@ def reconcile(authorizations: list[dict[str, Any]],
 
         record = {
             "authorization_id": auth_rows[0].get("authorization_id") if auth_rows else None,
-            "tx_hash": tx_hash or None,
+            "tx_hash": tx_hash,
             "status": status,
             "reasons": reasons,
             "differences": sorted(set(differences)),
@@ -88,6 +103,7 @@ def reconcile(authorizations: list[dict[str, Any]],
         record["evidence_sha256"] = _canonical_hash(record)
         results.append(record)
 
+    results.sort(key=lambda item: (item["tx_hash"] or "", str(item["authorization_id"] or "")))
     return {
         "product": "AEGIS ProofFlow",
         "version": "0.1.0",

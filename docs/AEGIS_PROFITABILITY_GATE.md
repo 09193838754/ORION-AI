@@ -6,7 +6,7 @@ This module estimates expected Monero (XMR) mining revenue and operating cost be
 
 ## Formula
 
-- Expected XMR/day = block reward × 720 blocks/day × (measured hashrate / network difficulty) × uptime.
+- Expected XMR/day = block reward × 86,400 seconds/day × (measured hashrate / network difficulty) × uptime. Network difficulty is hashes per block, so the 120-second target block interval is already reflected in difficulty; do not multiply by 720 again.
 - Gross USD/day = expected XMR/day × XMR/USD price.
 - Pool fee = gross revenue × pool fee percentage.
 - Electricity = measured wall watts / 1000 × 24 × USD/kWh × uptime.

@@ -132,7 +132,8 @@ def parse_submit_response(message: dict[str, Any], *, expected_id: int | str) ->
 def worker_compatibility(job: PoolJob) -> dict[str, Any]:
     """Fail closed until nonce layout and pool-target conversion are implemented."""
     blockers = [
-        "pool target is 4-byte little-endian; native worker currently requires 32-byte target",
+        "pool target is 4-byte little-endian; native worker currently requires a 32-byte threshold",
+        "native worker compares a full 256-bit byte sequence, while the audited XMRig RandomX path compares the upper 64-bit hash word against a 64-bit target; these semantics are not interchangeable",
         "nonce offset must be derived and verified for this exact blob/algorithm version",
     ]
     if not job.seed_hash_hex:

@@ -1,6 +1,7 @@
 // AEGIS optional RandomX CPU proof-of-work scanner.
 // Finite local ranges only. No pool protocol, network, wallet, or payout code.
 #include <randomx.h>
+#include "pow_target.hpp"
 
 #include <algorithm>
 #include <array>
@@ -59,13 +60,7 @@ struct Target {
 
 bool meets_target(const Digest& digest, const Target& target) {
     if (target.pool_u32_le) {
-        // Match the audited XMRig RandomX check on little-endian platforms:
-        // uint64_t(hash + 24) < expanded pool target.
-        std::uint64_t hash_word = 0;
-        for (unsigned int i = 0; i < 8; ++i) {
-            hash_word |= static_cast<std::uint64_t>(digest[24 + i]) << (8 * i);
-        }
-        return hash_word < target.pool_target64;
+        return aegis::pow::hash_meets_pool_target(digest, target.pool_target64);
     }
     for (int i = RANDOMX_HASH_SIZE - 1; i >= 0; --i) {
         if (digest[static_cast<std::size_t>(i)] < target.full_le[static_cast<std::size_t>(i)]) return true;
@@ -152,18 +147,8 @@ int main(int argc, char** argv) {
         Target target{};
         if (target_bytes.size() == 4) {
             // Monero-style Stratum target: four bytes, little-endian uint32.
-            const std::uint32_t pool_target32 =
-                static_cast<std::uint32_t>(target_bytes[0]) |
-                (static_cast<std::uint32_t>(target_bytes[1]) << 8) |
-                (static_cast<std::uint32_t>(target_bytes[2]) << 16) |
-                (static_cast<std::uint32_t>(target_bytes[3]) << 24);
-            if (pool_target32 == 0)
-                throw std::invalid_argument("pool target must be non-zero");
-            const std::uint64_t divisor = 0xFFFFFFFFULL / pool_target32;
-            if (divisor == 0)
-                throw std::invalid_argument("pool target expansion divisor is zero");
             target.pool_u32_le = true;
-            target.pool_target64 = 0xFFFFFFFFFFFFFFFFULL / divisor;
+            target.pool_target64 = aegis::pow::pool_target_u64(target_bytes.data(), target_bytes.size());
         } else if (target_bytes.size() == RANDOMX_HASH_SIZE) {
             // Legacy local benchmark mode: 32-byte big-endian target.
             std::reverse_copy(target_bytes.begin(), target_bytes.end(), target.full_le.begin());

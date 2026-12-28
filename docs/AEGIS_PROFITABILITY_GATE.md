@@ -1,45 +1,29 @@
 # AEGIS RandomX Profitability Gate
 
-## Purpose
-
-This module estimates expected Monero (XMR) mining revenue and operating cost before an operator decides whether to run XMRig. It does not mine, connect to a pool, fetch live data, or verify payments.
+The XMRig launcher now requires a profitability preflight before starting. The estimate uses operator-supplied measurements and refreshed market/network values; it does not fetch live data, mine, connect to a pool, or verify payments.
 
 ## Formula
-
-- Expected XMR/day = block reward × 86,400 seconds/day × (measured hashrate / network difficulty) × uptime. Network difficulty is hashes per block, so the 120-second target block interval is already reflected in difficulty; do not multiply by 720 again.
+- Expected XMR/day = block reward × 86,400 × (measured hashrate / network difficulty) × uptime.
 - Gross USD/day = expected XMR/day × XMR/USD price.
 - Pool fee = gross revenue × pool fee percentage.
-- Electricity = measured wall watts / 1000 × 24 × USD/kWh × uptime.
+- Electricity = measured whole-device wall watts / 1000 × 24 × USD/kWh × uptime.
 - Net/day = gross − pool fee − electricity − other daily costs.
 
-Use network difficulty (not network hashrate) in the formula. Inputs must be current and independently checked. Use wall-power measurement, not CPU TDP or a guess.
+Network difficulty already reflects the 120-second target block interval; do not multiply by 720 again. Break-even electricity cost uses the same uptime factor as revenue and electricity consumption.
 
-## Run
+## Launch gate
+The launcher refuses to start unless all required profitability inputs are supplied and estimated net profit is strictly greater than the minimum threshold (default $0.05/day). Use a benchmark from this exact device and a wall-power meter. Refresh price, difficulty and reward immediately before launch. The gate cannot independently detect stale or falsified manual inputs.
 
 ```bash
-python -m aegis_miner.profitability \
-  --hashrate-hs 10000 \
-  --power-watts 100 \
-  --electricity-usd-kwh 0.10 \
-  --xmr-price-usd 400 \
-  --network-difficulty 800000000000 \
-  --block-reward-xmr 0.6 \
-  --pool-fee-percent 1 \
-  --minimum-profit-usd-day 0.05
+python -m aegis_miner.xmrig_launcher --pool stratum+ssl://POOL_HOST:PORT --wallet YOUR_PUBLIC_XMR_ADDRESS --threads 2 --hashrate-hs MEASURED_HS --power-watts MEASURED_WATTS --electricity-usd-kwh YOUR_RATE --xmr-price-usd CURRENT_PRICE --network-difficulty CURRENT_DIFFICULTY --minimum-profit-usd-day 0.05
 ```
 
-Exit code 0 means the estimate exceeds the configured minimum daily profit. Exit code 2 means it does not. This is a preflight estimate only and does not automatically stop or start XMRig.
-
-## Important boundaries
-
-- A virtual CPU slot is not a physical core and creates no hashpower.
-- XMRig `--cpu-max-threads-hint` is an auto-configuration hint, not a hard CPU cap.
+## Boundaries
+- Virtual CPU slots do not create physical hashpower.
+- XMRig `--cpu-max-threads-hint` is a tuning hint, not a hard CPU cap.
 - Never mine on a cloud host unless its terms explicitly permit it and the account owner authorizes it.
-- Do not use CI runners, free notebooks, or promotional credits for mining.
+- Do not use CI runners, free notebooks or promotional credits for mining.
 - Count revenue only after pool-accepted shares and a verifiable pool/on-chain payout.
-- Profitability can change with price, difficulty, stale inputs, pool luck, rejected shares, downtime, payout thresholds, and hardware wear.
-- The module is not integrated as an automatic launch interlock yet; operator review is required before mining.
+- XMRig still owns Stratum, job updates, share submission and accepted/rejected accounting; AEGIS does not independently verify pool payouts.
 
-## Validation
-
-Tests: `python -m unittest tests.test_profitability`.
+Tests: `python -m unittest tests.test_profitability tests.test_xmrig_launcher`

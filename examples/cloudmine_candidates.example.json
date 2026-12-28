@@ -1,0 +1,5 @@
+[
+ {"coin":"ZEC","hardware_class":"ASIC","hashrate_hs":1000000000000,"network_hashrate_hs":1000000000000000000,"block_reward":3.125,"blocks_per_day":576,"price_usd":50,"power_w":3000,"electricity_usd_kwh":0.10,"pool_fee_pct":1.0},
+ {"coin":"XMR","hardware_class":"CPU","hashrate_hs":50000,"network_hashrate_hs":3000000000000,"block_reward":0.6,"blocks_per_day":720,"price_usd":150,"power_w":180,"electricity_usd_kwh":0.10,"pool_fee_pct":1.0},
+ {"coin":"RVN","hardware_class":"GPU","hashrate_hs":30000000,"network_hashrate_hs":100000000000000,"block_reward":2500,"blocks_per_day":1440,"price_usd":0.02,"power_w":250,"electricity_usd_kwh":0.10,"pool_fee_pct":1.0}
+]

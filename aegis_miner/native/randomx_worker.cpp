@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -73,12 +74,10 @@ struct Shared {
     Digest digest{};
 };
 
-void worker(randomx_cache* cache, const std::vector<unsigned char>& blob,
+void worker(randomx_vm* vm, const std::vector<unsigned char>& blob,
             std::size_t nonce_offset, const Digest& target_le,
             std::uint64_t stop, std::uint64_t chunk, Shared& shared) {
-    // Each thread owns a VM; the initialized cache is shared read-only.
-    randomx_vm* vm = randomx_create_vm(RANDOMX_FLAG_DEFAULT, cache, nullptr);
-    if (!vm) throw std::runtime_error("RandomX VM allocation failed");
+    // Each thread receives its own VM, allocated before threads are launched.
     auto input = blob;
     std::uint64_t local_hashes = 0;
 
@@ -107,7 +106,6 @@ void worker(randomx_cache* cache, const std::vector<unsigned char>& blob,
             }
         }
     }
-    randomx_destroy_vm(vm);
     shared.hashes.fetch_add(local_hashes, std::memory_order_relaxed);
 }
 } // namespace
@@ -155,13 +153,24 @@ int main(int argc, char** argv) {
         Shared shared;
         shared.next.store(start);
         const auto began = std::chrono::steady_clock::now();
+        std::vector<randomx_vm*> vms;
+        vms.reserve(static_cast<std::size_t>(thread_count));
+        for (std::uint64_t i = 0; i < thread_count; ++i) {
+            randomx_vm* vm = randomx_create_vm(RANDOMX_FLAG_DEFAULT, cache, nullptr);
+            if (!vm) {
+                for (auto* allocated : vms) randomx_destroy_vm(allocated);
+                throw std::runtime_error("RandomX VM allocation failed");
+            }
+            vms.push_back(vm);
+        }
         std::vector<std::thread> workers;
         workers.reserve(static_cast<std::size_t>(thread_count));
-        for (std::uint64_t i = 0; i < thread_count; ++i) {
-            workers.emplace_back(worker, cache, std::cref(blob), nonce_offset,
+        for (auto* vm : vms) {
+            workers.emplace_back(worker, vm, std::cref(blob), nonce_offset,
                                  std::cref(target_le), stop, chunk, std::ref(shared));
         }
         for (auto& thread : workers) thread.join();
+        for (auto* vm : vms) randomx_destroy_vm(vm);
         const auto elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
         const auto hashes = shared.hashes.load();
         const double rate = elapsed > 0.0 ? static_cast<double>(hashes) / elapsed : 0.0;

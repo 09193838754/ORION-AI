@@ -118,19 +118,7 @@ def triage_candidate_leads(candidate_leads: list[dict], chain_id: int,
             continue
 
         known = registry.get((chain_id, address.lower()))
-        if known:
-            item["triage_status"] = "KNOWN_CONTRACT_REVIEW"
-            item["known_contract"] = known
-            item["triage_reason"] = (
-                "Address matches an operator-curated registry entry; this is a label, "
-                "not proof that the transfer is ordinary or that assets are recoverable."
-            )
-        else:
-            item["triage_status"] = "UNCLASSIFIED_CONTRACT_REVIEW"
-            item["known_contract"] = None
-            item["triage_reason"] = (
-                "No chain-specific verified registry match; manual investigation required."
-            )
+        item["known_contract"] = known
         if known:
             item["triage_status"] = "KNOWN_PROTOCOL_EXCLUDED"
             item["financial_review_eligible"] = False

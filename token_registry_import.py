@@ -12,7 +12,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_TOKENS = 10000
@@ -34,14 +34,28 @@ def _unique_object(pairs):
 
 
 def _approved_host_url(url):
-    parsed = urlsplit(url)
-    return (
-        parsed.scheme == "https"
-        and parsed.hostname == ALLOWED_HOST
-        and parsed.username is None
-        and parsed.password is None
-        and parsed.port in (None, 443)
-    )
+    try:
+        parsed = urlsplit(url)
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname == ALLOWED_HOST
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+class _ApprovedRedirectHandler(HTTPRedirectHandler):
+    """Reject an unapproved redirect target before urllib makes that request."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _approved_host_url(newurl):
+            raise RegistryImportError(
+                "redirect target must remain on approved HTTPS host tokens.coingecko.com"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def import_token_list(url, chain_id):
@@ -59,7 +73,8 @@ def import_token_list(url, chain_id):
             "User-Agent": "AEGIS-TokenRegistry/0.1",
         },
     )
-    with urlopen(request, timeout=20) as response:
+    opener = build_opener(_ApprovedRedirectHandler())
+    with opener.open(request, timeout=20) as response:
         final_url = response.geturl()
         if not _approved_host_url(final_url):
             raise RegistryImportError(

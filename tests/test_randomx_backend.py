@@ -16,6 +16,9 @@ class RandomXBackendIntegrationTests(unittest.TestCase):
         self.assertIn("randomx_calculate_hash", source)
         self.assertIn("aegis::pow::pool_target_u64", source)
         self.assertIn("aegis::pow::hash_meets_pool_target", source)
+        self.assertIn("catch (...)", source)
+        self.assertIn("shared.found.store(true, std::memory_order_relaxed)", source)
+        self.assertIn("if (thread.joinable()) thread.join();", source)
         self.assertNotIn("curl_easy", source)
         self.assertNotIn("stratum", source.lower())
 

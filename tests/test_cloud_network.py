@@ -61,6 +61,17 @@ class CloudNetworkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ledger.allocate_confirmed_payout("p1", "1")
 
+    def test_settled_shares_cannot_be_paid_again_in_later_round(self):
+        ledger = CloudNetworkLedger()
+        ledger.register(worker("node-a"))
+        ledger.record_share(AcceptedShare("s1", "node-a", Decimal("1"), True))
+        ledger.allocate_confirmed_payout("p1", "1")
+        with self.assertRaises(ValueError):
+            ledger.allocate_confirmed_payout("p2", "1")
+        ledger.record_share(AcceptedShare("s2", "node-a", Decimal("2"), True))
+        result = ledger.allocate_confirmed_payout("p3", "2")
+        self.assertEqual(result[0].amount, Decimal("2.00000000"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,6 +60,7 @@ class CloudNetworkLedger:
         self._workers: Dict[str, WorkerRegistration] = {}
         self._shares: Dict[str, AcceptedShare] = {}
         self._payout_ids: set[str] = set()
+        self._settled_share_ids: set[str] = set()
         self._lock = RLock()
 
     def register(self, worker: WorkerRegistration) -> None:
@@ -105,17 +106,25 @@ class CloudNetworkLedger:
             raise ValueError("payout amount must be positive and finite")
         with self._lock:
             weights: Dict[str, Decimal] = {}
-            for share in self._shares.values():
+            pending = [s for sid, s in self._shares.items() if sid not in self._settled_share_ids]
+            for share in pending:
                 weights[share.worker_id] = weights.get(share.worker_id, Decimal("0")) + share.difficulty
             denominator = sum(weights.values(), Decimal("0"))
             if denominator <= 0:
                 raise ValueError("no pool-accepted work exists")
             self._payout_ids.add(payout_id)
-            allocations = [
-                PayoutAllocation(payout_id, worker_id,
-                                 (total * weight / denominator).quantize(Decimal("0.00000001")))
-                for worker_id, weight in sorted(weights.items())
-            ]
+            ordered = sorted(weights.items())
+            allocations = []
+            allocated = Decimal("0")
+            quantum = Decimal("0.00000001")
+            for index, (worker_id, weight) in enumerate(ordered):
+                if index == len(ordered) - 1:
+                    amount_for_worker = total - allocated
+                else:
+                    amount_for_worker = (total * weight / denominator).quantize(quantum)
+                allocations.append(PayoutAllocation(payout_id, worker_id, amount_for_worker))
+                allocated += amount_for_worker
+            self._settled_share_ids.update(s.share_id for s in pending)
             return allocations
 
     @property
@@ -125,6 +134,7 @@ class CloudNetworkLedger:
             return {
                 "registered_workers": len(self._workers),
                 "pool_accepted_shares": accepted,
+                "unsettled_accepted_shares": len(self._shares) - len(self._settled_share_ids),
                 "unique_confirmed_payout_ids_accounted": len(self._payout_ids),
                 "mining_active": False,
                 "cloud_instances_provisioned": 0,

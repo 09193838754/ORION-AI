@@ -1,7 +1,7 @@
 import unittest
 from cloudmine import InputError, evaluate_candidate, rank_candidates
 
-BASE={"coin":"ZEC","hardware_class":"ASIC","hashrate_hs":1e12,"network_hashrate_hs":1e18,"block_reward":3.125,"blocks_per_day":576,"price_usd":50,"power_w":3000,"electricity_usd_kwh":0.10,"pool_fee_pct":1.0}
+BASE={"coin":"ZEC","hardware_class":"ASIC","hashrate_hs":1e15,"network_hashrate_hs":1e18,"block_reward":3.125,"blocks_per_day":576,"price_usd":50,"power_w":3000,"electricity_usd_kwh":0.10,"pool_fee_pct":1.0}
 
 class CloudMineTests(unittest.TestCase):
     def test_positive_estimate_is_not_execution(self):

@@ -13,23 +13,22 @@ client.
 - A small in-memory job tracker: login required before notifications, changed jobs replace the active job, identical notifications are no-ops, and relogin resets the active session.
 
 ## Critical compatibility gate
-Common Monero-style Stratum examples send `target` as four bytes, e.g.
-`b88d0600`. The current AEGIS native RandomX scanner accepts a 32-byte
-big-endian target. These formats are NOT interchangeable. An audit of upstream XMRig `Job.cpp`
+Common Monero-style Stratum jobs send `target` as four bytes, e.g.
+`b88d0600`. AEGIS now accepts this four-byte little-endian pool target in a
+dedicated RandomX comparison mode, while preserving the 32-byte big-endian
+mode for local synthetic benchmarks. These formats are NOT interchangeable. An audit of upstream XMRig `Job.cpp`
 shows its 4-byte target is expanded to a 64-bit target using its own difficulty
 formula; its RandomX result check compares the 64-bit word at hash offset 24
-against that target (`JobResults.cpp`). AEGIS currently compares a full
-256-bit byte sequence. Merely padding or reversing the pool target would
-therefore be incorrect. This parser retains the original little-endian pool
-target and deliberately returns no converted 256-bit target.
+against that target (`JobResults.cpp`). AEGIS now mirrors the audited XMRig comparison for this pool-target mode:
+expand the uint32 target as `UINT64_MAX / (UINT32_MAX / target32)`, then compare
+the little-endian uint64 at digest byte offset 24. It does not convert the
+pool target into a fabricated 256-bit threshold.
 
-Likewise, nonce offset is not guessed: upstream XMRig currently derives it
-from the selected algorithm family (39 bytes for its default branch, with
-algorithm-specific exceptions), rather than from a universal Stratum constant.
-AEGIS does not yet carry enough validated algorithm/version metadata to adopt
-that rule safely. A job is therefore marked NOT compatible for native scanning
-until target conversion and the nonce field are independently implemented and
-verified against authoritative test vectors.
+For explicit `rx/0` jobs only, AEGIS now uses the audited XMRig default nonce
+offset of 39 bytes and requires a blob long enough to contain that four-byte
+field. Other or missing algorithm markers fail closed. The parser also
+requires the RandomX seed hash. These checks are a compatibility gate, not a
+claim that every pool implementation or network fork is interchangeable.
 
 ## Job tracker semantics
 
@@ -37,8 +36,9 @@ The tracker applies notifications in arrival order and increments a local genera
 
 ## Not implemented
 No TCP/TLS sockets, pool URL, wallet login, credentials, keepalive, job
-scheduling, nonce mutation, target conversion, share creation, submit request,
-wallet, payout, or revenue. The submit-response helper only interprets a
+scheduling, share creation, submit request, wallet, payout, or revenue. The
+worker accepts a pool target only as a finite local-scan input; it does not
+communicate with a pool. The submit-response helper only interprets a
 provided response; it does not transmit anything.
 
 ## References

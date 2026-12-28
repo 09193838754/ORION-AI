@@ -146,3 +146,34 @@ def worker_compatibility(job: PoolJob) -> dict[str, Any]:
         "blockers": blockers,
         "notice": "No native scan or share submission is authorized by this parser.",
     }
+
+
+@dataclass
+class StratumJobTracker:
+    """Track the active pool job after login, without performing mining I/O.
+
+    Notifications are applied in arrival order. Stratum messages carry no
+    universal monotonic job sequence, so this tracker does not guess whether
+    an out-of-order notification is stale.
+    """
+    session: LoginSession | None = None
+    current_job: PoolJob | None = None
+    generation: int = 0
+
+    def accept_login(self, message: dict[str, Any], *, expected_id: int | str = 1) -> PoolJob:
+        session = parse_login_response(message, expected_id=expected_id)
+        self.session = session
+        self.current_job = session.job
+        self.generation += 1
+        return session.job
+
+    def accept_notification(self, message: dict[str, Any]) -> bool:
+        """Apply a job notification; return True only when the active job changes."""
+        if self.session is None:
+            raise StratumProtocolError("job notification received before successful login")
+        job = parse_job_notification(message)
+        if job == self.current_job:
+            return False
+        self.current_job = job
+        self.generation += 1
+        return True

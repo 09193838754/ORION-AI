@@ -25,7 +25,7 @@ report = run_randomx_autotune(
     seed_key_hex="11" * 32,
     nonce_offset=39,
     start=0, stop=100_000,
-    measurement_reader=lambda config: (/* measured watts */, /* CPU °C */),
+    measurement_reader=lambda config: (42.0, 62.0),  # replace with real meter/sensor readings
 )
 print(report)
 ```

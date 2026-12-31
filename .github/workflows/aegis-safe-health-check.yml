@@ -2,6 +2,9 @@ name: AEGIS Safe Health Check
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/aegis-event-fabric-v2
 
 permissions:
   contents: read

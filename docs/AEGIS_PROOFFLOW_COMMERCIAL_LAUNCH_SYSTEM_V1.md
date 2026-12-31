@@ -1,0 +1,107 @@
+# AEGIS ProofFlow — Commercial Launch System v1
+
+**Document status:** internal launch plan / hypothesis. No customer, contract, pricing validation, or revenue is claimed.
+**Product status:** early-stage read-only MVP; local browser demo and operator-run workflow, not hosted SaaS or 24/7 monitoring.
+
+## 1. The commercial wedge
+
+Sell a bounded evidence-reconciliation outcome, not an "AI platform".
+
+**Offer:** ProofFlow Evidence Pack — reconcile a single DAO/grants payout batch from approved authorization records to supplied transaction receipts, then produce a reviewable exception register and reproducible evidence package.
+
+**Buyer roles:** grants operations lead, treasury operations lead, finance controller, governance program manager, foundation operations.
+
+**Pain hypothesis:** public transaction visibility does not itself connect a payment to its governance authorization, budget line, milestone, and acceptance evidence. The buyer needs an exception-focused workpaper, not another generic dashboard.
+
+**Differentiation:** narrow, deterministic authorization-to-receipt traceability; transparent exceptions; source provenance; input fingerprints; human review. Do not compete as a full DAO accounting provider, audit firm, custody provider, or treasury management platform.
+
+## 2. Package and delivery boundary
+
+### Entry — Public Evidence Snapshot
+- One publicly documented grant/payment program and one reporting period.
+- Up to 20 public cases, subject to accessible primary sources.
+- Deliver: source register, evidence map, exception/gap list, concise Markdown report.
+- No private data, wallet connection, formal assurance, or claim of fraud.
+
+### Paid pilot — ProofFlow Reconciliation
+- One agreed network and reporting period.
+- Up to 100 sanitized authorization rows and 100 sanitized receipt rows.
+- Inputs: agreed CSV/JSON; no credentials or private keys.
+- Outputs: report.json, report.md, exception CSV/JSON, SHA-256 manifest.
+- Deterministic statuses: MATCH, MISMATCH, DUPLICATE, MISSING_RECEIPT, ORPHAN_RECEIPT, NEEDS_REVIEW.
+- Optional ERC-20 receipt verification is a separate, explicitly scoped check and does not prove authorization.
+- Human reviewer signs off ambiguous cases.
+
+### Exclusions
+No audit opinion, legal/accounting/tax advice, fraud determination, custody, signing, transaction submission, wallet access, client-data upload portal, uptime SLA, or 24/7 monitoring.
+
+## 3. Commercial pricing experiment — not yet validated
+
+Do not publish a fixed price as an established market rate. Test two written quote hypotheses only after discovery:
+- Small public-evidence snapshot: fixed-scope complimentary sample only when it is low effort and based entirely on public data; otherwise quote separately.
+- Paid pilot: test a fixed fee in the USD 500–1,500 equivalent range only if lawful contracting/payment is available and the buyer confirms value. This is a hypothesis, not a market benchmark or promise.
+
+Record quoted amount, buyer reaction, objections, scope changes, direct delivery cost, founder hours, payment/network fees, and collected amount. Calculate:
+- contribution = collected fee - direct delivery costs
+- effective hourly return = contribution / founder delivery hours
+Never count a quote, token transfer screenshot, or verbal interest as revenue. Verify payer, asset, chain, transaction, amount, contractual context, and applicable compliance before recognizing revenue.
+
+## 4. Initial target-account hypotheses (not customers)
+
+1. **Arbitrum Foundation / Arbitrum grants and security-program operations.** Public grants page shows active programs including the Arbitrum Security Program and Stablecoin Growth Program; verify current operational owner and vendor route before outreach.
+2. **Uniswap Council / DUNI governance operations.** Public governance materials describe treasury allocations, vendor payroll/accountability, and program reporting; verify current procurement route and avoid assuming the previous season's structure remains current.
+3. **DAO grant operators with milestone-based disbursement programs.** Qualify only where public records show a recurring approval-to-payout workflow and a named operational owner.
+
+For each account, record primary-source URL, date checked, exact program, specific evidence of pain, likely owner role, vendor/procurement route, jurisdiction unknowns, disqualifiers, and a tailored value hypothesis. An organization name is not a verified contact. Do not scrape personal data or infer email addresses.
+
+## 5. Sales workflow
+
+1. Build a list of 10 organizations with a specific, current grant/treasury reporting trigger.
+2. For each, prepare a one-page public-source sample using only public information; mark unknowns.
+3. Find a role-based public contact or official vendor/procurement channel; verify from the organization's own site.
+4. Prepare an individualized message draft. No message is sent without founder approval of exact recipient and body.
+5. Log provider send evidence, reply, objections, meeting, and next action.
+6. Before quoting: confirm buyer, problem, data rights, scope, acceptance criteria, jurisdiction, procurement, payment route, data handling, and timeline.
+7. Start paid work only after written acceptance and compliant payment/contract conditions.
+8. Deliver, obtain acceptance, reconcile payment, and calculate actual contribution margin.
+9. Convert to recurring service only after at least two accepted paid pilots and positive observed unit economics.
+
+## 6. 14-day validation experiment (targets, not forecasts)
+
+- Days 1–2: test the current demo and Python package on synthetic cases; document any gaps. No external customer data.
+- Days 3–4: produce two polished public-source samples with explicit evidence limits.
+- Days 5–7: build 10 evidence-backed target accounts and 5 role-based contact routes.
+- Days 8–10: prepare personalized outreach drafts; obtain approval before sending.
+- Days 11–14: seek discovery calls, record objections, revise scope and pricing hypothesis.
+- Success signal: at least 2 qualified buyer conversations and 1 written request for scope/quote. This is an experiment threshold, not an expected outcome.
+- Stop/pivot if no relevant buyer pain is confirmed after 10 qualified account reviews, or if compliance/payment constraints make delivery infeasible.
+
+## 7. Competitive positioning
+
+DAO accounting and treasury firms already offer broad reconciliation, reporting, grants registers, and governance-ready financials. AEGIS should not claim to replace them. Position ProofFlow as a focused evidence-preparation component that can support an internal reviewer or an existing accountant, with transparent exceptions and reproducible input fingerprints. Validate willingness to buy before expanding features.
+
+## 8. Go / no-go controls
+
+**Go to outreach:** source-backed organization, role-based contact route, tailored draft, no restricted/sensitive data.
+**Go to quote:** confirmed pain, buyer authority, scope, delivery feasibility, jurisdiction and compliance review.
+**Go to client data:** written agreement, lawful data rights, secure transfer/retention plan, minimum necessary sanitized data.
+**Go to delivery:** accepted scope and payment terms; no private keys or wallet credentials.
+**Go to recurring service:** two or more accepted paid pilots, stable quality, positive measured contribution, documented support and retention process.
+**Go to hosted SaaS:** authentication, tenant isolation, secure intake, encryption/key management, deletion/retention, monitoring, incident response, backups/restore, legal review, and support readiness independently tested.
+
+## 9. Current blockers and truth ledger
+
+- The repository contains an early MVP and browser-local demo; this is not hosted SaaS.
+- The demo is not a secure client intake portal; use synthetic data for public demonstration.
+- Automated research coverage is partial, not all chains or all opportunities.
+- Supabase storage is over the configured threshold; the public-chain poller remains disabled pending storage/data-quality remediation.
+- A recent on-chain ingest snapshot contained 1,166,488 rows with amount_usd null and no distinct token_address values; do not use that dataset for commercial evidence until fixed and revalidated.
+- No full encrypted off-site database dump or restore test is verified.
+- No customer, verified contact, sent outreach, paid pilot, confirmed revenue, or profit is currently verified.
+- Jurisdiction and compliant payment route must be assessed before any transaction or contract. Crypto payment does not bypass sanctions, KYC/KYB, AML, tax, or other applicable requirements.
+
+## 10. Weekly executive dashboard
+
+Track: sourced target accounts; verified role-based contact routes; tailored drafts; approved sends; provider-confirmed sends; replies; qualified conversations; scopes requested; quotes issued; pilots accepted; deliverables accepted; verified collected revenue by asset/network; direct costs; founder hours; contribution margin; defects; rework; data freshness; security/compliance blockers.
+
+**Rule:** report only evidence-backed states. Prospects are not customers; drafts are not outreach; quotes are not revenue; gross receipts are not profit.

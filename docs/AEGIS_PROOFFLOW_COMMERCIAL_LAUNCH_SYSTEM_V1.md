@@ -139,3 +139,22 @@ This is the proposed company-level differentiator: connect the existing OmniScan
 ### Operating rule
 
 No stage advances merely because an AI agent generated text. Each transition requires its defined evidence: source record, verified buyer role, approved message, written scope, accepted deliverable, or confirmed payment. AI can prepare and check; the founder retains authority over consequential external actions.
+
+
+## 13. Expanded target-account hypotheses (public evidence checked 2026-12-31)
+
+These are account-level research leads, not verified buyer intent, contacts, or procurement opportunities. Rank them by workflow relevance and current evidence; do not send generic bulk outreach.
+
+| Account / program operator | Public workflow evidence | ProofFlow fit hypothesis | Qualification / risk |
+|---|---|---|---|
+| Arbitrum Foundation — Security Program / Stablecoin Growth Program | Official grants directory marks both programs active. https://arbitrum.foundation/grants | Potential need for milestone, incentive, or program evidence workpapers. | Medium fit; no evidence of an open vendor procurement or stated reconciliation pain. Verify program operator and vendor route. |
+| Uniswap Council / DUNI governance operations | Season 4 report describes operational coordination, incentive programs, and treasury administration. https://gov.uniswap.org/t/uniswap-council-uc-season-4-report/26064 | Potential need to tie approved governance activity to downstream payments and milestone evidence. | Medium fit; report is historical and procurement structure may have changed. Re-qualify current owner. |
+| Rocket Pool Grants Management Committee (GMC) | Official Round 44 grant/bounty/retrospective application threads show a live governance cycle with a January 7, 2027 deadline. https://dao.rocketpool.net/t/round-44-gmc-call-for-grant-applications-deadline-is-january-7/4216 | Potential need for milestone evidence and payout records across recurring grant rounds. | Medium-low fit; no buyer pain or vendor budget confirmed. Do not confuse their grant application deadline with a sales deadline. |
+| Lido Ecosystem Grants Organization (LEGO) | Lido governance proposal describes direct support to security initiatives and milestone-by-milestone releases. https://research.lido.fi/t/lego-grant-proposal-fixing-shared-problems-before-they-turn-into-lost-funds/12159 | Strong workflow adjacency: grant selection, backers, milestones, public Safes, and staged payouts. | Medium fit; public discussion does not establish an unmet need or procurement path. Existing internal tooling may already cover some functions. |
+| TheDAO Security Fund / ETHSecurity Initiatives | The Lido proposal describes funding thresholds, co-funding, public initiative pages, and milestone-linked payouts. https://initiatives.thedao.fund/ | Potential need for reproducible milestone/payment evidence across multiple initiatives. | Medium fit; verify current scope and operator. Do not imply an endorsement or relationship. |
+| Livepeer Network Engineering SPE | Forum describes retroactive grants requiring proof of existing adoption/impact, plus direct grants and public treasury categories. https://forum.livepeer.org/categories | Potential need for evidence packages tying deliverables and adoption to grant outcomes. | Medium-low fit; the track is aimed at contributors, not necessarily a buyer of third-party services. |
+
+### Prioritization rule
+
+First research the operator, not every grant applicant. Prioritize accounts with recurring multi-recipient payouts, milestone-based releases, public evidence expectations, and a discoverable official vendor route. Before outreach, find a current role-based contact from the account's own website/forum and document why the contact is relevant. If no official route or buyer authority can be verified, keep the account in research-only status.
+

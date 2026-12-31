@@ -71,3 +71,12 @@ Google Colab is manually launched and free sessions may disconnect; continuous 2
 A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
 
 Client-facing materials: [Product brief](docs/PRODUCT_BRIEF.md) · [Paid pilot offer](docs/COMMERCIAL_PILOT.md) · [Pilot FAQ](docs/PILOT_FAQ.md) · [Introductory email](docs/OUTREACH_EMAIL.md).
+
+
+## 5. Browser Demo — client-side ProofFlow workbench
+
+Open [product/index.html](product/index.html) in a modern browser or serve this folder over HTTPS. The demo reads CSV/JSON files in the browser tab, runs deterministic matching, and downloads a JSON report, Markdown workpaper, and SHA-256 fingerprints of the input text. It has no upload endpoint, external scripts, wallet connection, or RPC calls.
+
+Use **synthetic data only** in the public demo. The browser workbench is a demonstration, not a secure client intake portal or a hosted production service. See [browser demo guide](product/README.md).
+
+Commercial pack: [Sales one-pager](docs/SALES_ONE_PAGER.md) · [Paid pilot scope](docs/COMMERCIAL_PILOT.md) · [Quote template](docs/QUOTE_TEMPLATE.md) · [Product brief](docs/PRODUCT_BRIEF.md).

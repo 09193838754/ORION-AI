@@ -71,3 +71,7 @@ No work on customer data begins until scope, fee, payment, and data-handling ter
 A prospective customer can request a synthetic demonstration and a short scope check. A fixed-fee quote follows only if the workflow and data format fit the current product boundary.
 
 **Demo and source:** https://github.com/09193838754/ORION-AI
+
+
+## Browser demonstration
+A static browser-local demonstration is available in [product/index.html](../product/index.html). It processes selected files in the browser tab and generates JSON, Markdown, and SHA-256 input fingerprints. The page has no upload endpoint or RPC call. Use synthetic data only in the public demo; it is not a secure client intake portal. See [browser demo guide](../product/README.md).

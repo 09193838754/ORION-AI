@@ -6,7 +6,7 @@
 3. Runs `cargo test` for `rust_core`.
 4. Runs the Python unittest suite.
 5. Builds the PyO3 extension with maturin and runs a Python import/smoke test when build succeeds.
-6. If a GitHub token is supplied through Colab Secrets as `GH_TOKEN`, uploads a timestamped JSON report to `reports/colab/` on `feature/aegis-rust-core-v1`.
+6. If a GitHub token is supplied through Colab Secrets as `GH_TOKEN`, uploads a timestamped JSON report to `reports/colab/` on `feature/aegis-colab-bridge-v1`.
 
 ## Start
 Open `notebooks/AEGIS_GitHub_Colab_Bridge.ipynb` in Google Colab and run cells from top to bottom. Colab is a temporary interactive runtime, not a guaranteed 24/7 service.

@@ -98,3 +98,6 @@ AEGIS now documents a company-level operating model: one beachhead product, buye
 See [AEGIS Company Operating System v1](docs/AEGIS_COMPANY_OPERATING_SYSTEM_V1.md).
 
 The first commercial offer is a supervised ProofFlow pilot. This is an early-stage MVP: no hosted SaaS, no 24/7 service claim, and no confirmed customer or revenue is implied. The company operating database is maintained in the private Supabase schema `aegis_ops`.
+
+
+Commercial execution: [AEGIS ProofFlow Commercial Launch System v1](docs/AEGIS_PROOFFLOW_COMMERCIAL_LAUNCH_SYSTEM_V1.md) — a 14-day buyer-validation experiment, target-account hypotheses, delivery gates, and evidence-based unit economics. Targets are hypotheses, not claimed results.

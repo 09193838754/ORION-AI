@@ -145,10 +145,12 @@ Direct costs include data/API charges, RPC costs, contractor time, payment/netwo
 
 ## 10. Current readiness and blockers
 - GitHub contains the ProofFlow pilot documentation and a public-source sample grant review.
-- Supabase contains the company CRM, deal, revenue, work queue and audit foundation; this version adds product, objective, experiment, operating-control and scorecard tables.
-- Existing Edge Functions are listed as ACTIVE, but a scheduler and recent successful scheduled runs have not been verified here.
+- Supabase company operating tables are created and verified: 1 product offer, 3 objectives, 1 growth experiment, and 5 operating controls.
+- Supabase pg_cron currently reports 26 active jobs out of 32. Recent logs show repeated HTTP 200 invocations for existing AEGIS background functions, including aegis-autopilot and aegis-central-brain. These jobs are mostly existing research / paper-engine workflows, not the commercial sales workflow.
+- A daily company scorecard job is now scheduled at 05:15 UTC. Its database function was manually executed once and the scorecard row was verified. The first scheduled invocation has not yet been observed.
+- Reliability is not perfect: recent logs include HTTP 500 responses from scan-futures-context (2) and aegis-champion-lab (2). These need separate diagnosis.
 - Apollo's AI prospecting endpoint is not available on the connected Free plan. Do not treat Apollo as a functioning lead-generation channel.
-- No confirmed customer, contact, open deal, sent outreach, paid pilot, or verified revenue is currently recorded in the company dashboard.
+- No confirmed customer, verified contact, open deal, sent outreach, paid pilot, or verified revenue is currently recorded in the company dashboard.
 - The initial sample report is desk-based and does not claim transaction-by-transaction independent reconciliation.
 
 ## 11. Go / no-go gates

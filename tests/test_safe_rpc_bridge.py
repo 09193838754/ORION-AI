@@ -23,6 +23,26 @@ class SafeRPCBridgeTests(unittest.TestCase):
     def test_unsupported_transfer_type_is_excluded(self):
         r=normalize_safe_transfers(snapshot([{"transactionHash":TX,"transfers":[transfer(type="ETHER")]}]),[auth()])
         self.assertEqual(r["exceptions"][0]["status"],"UNSUPPORTED_TRANSFER_TYPE"); self.assertEqual(r["claims_ready_for_dual_rpc"],[])
+
+    def test_documented_flat_safe_v2_ethereum_transfer_becomes_claim(self):
+        flat = {"tx_type":"ETHEREUM_TRANSACTION","type":"ERC20","transactionHash":TX,
+                "tokenAddress":TOKEN,"from":SENDER,"to":RECIPIENT,"value":"1000000"}
+        r=normalize_safe_transfers(snapshot([flat]),[auth()])
+        self.assertEqual(len(r["claims_ready_for_dual_rpc"]),1)
+        self.assertEqual(r["claims_ready_for_dual_rpc"][0]["safe_record_layout"],"flat")
+
+    def test_flat_native_transfer_is_not_claim(self):
+        flat = {"tx_type":"ETHEREUM_TRANSACTION","type":"ETHER","transactionHash":TX,
+                "from":SENDER,"to":RECIPIENT,"value":"1000000"}
+        r=normalize_safe_transfers(snapshot([flat]),[auth()])
+        self.assertEqual(r["exceptions"][0]["status"],"UNSUPPORTED_TRANSFER_TYPE")
+        self.assertEqual(r["claims_ready_for_dual_rpc"],[])
+
+    def test_non_transfer_multisig_record_is_not_misread_as_transfer(self):
+        row={"tx_type":"MULTISIG_TRANSACTION","transactionHash":TX}
+        r=normalize_safe_transfers(snapshot([row]),[auth()])
+        self.assertEqual(r["exceptions"][0]["status"],"NO_TRANSFER_DETAILS")
+
     def test_wrong_chain_snapshot_rejected(self):
         bad=snapshot([]); bad["source"]["chain_id"]=1
         with self.assertRaises(ValueError): normalize_safe_transfers(bad,[auth()])

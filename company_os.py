@@ -138,7 +138,7 @@ def evaluate_deal(deal: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def gate_external_action(action: str, approval: dict[str, Any] | None = None) -> dict[str, Any]:
+def gate_external_action(action: str, approval: dict[str, Any] | None = None, *, recipient: str | None = None, content_sha256: str | None = None) -> dict[str, Any]:
     """Require exact owner approval for any external/high-impact action.
 
     A passing gate only marks an action ready for a human operator. It never
@@ -148,6 +148,8 @@ def gate_external_action(action: str, approval: dict[str, Any] | None = None) ->
         return {"decision": "BLOCK", "reason": "unknown or unsupported action"}
     if not isinstance(approval, dict):
         return {"decision": "HOLD", "reason": "explicit owner approval is required"}
+    if not recipient or not content_sha256:
+        return {"decision": "HOLD", "reason": "the exact recipient and content fingerprint must be supplied"}
     required = ("approved", "approver", "action", "content_sha256", "recipient")
     if any(not approval.get(key) for key in required):
         return {"decision": "HOLD", "reason": "approval record is incomplete"}
@@ -155,9 +157,14 @@ def gate_external_action(action: str, approval: dict[str, Any] | None = None) ->
         return {"decision": "BLOCK", "reason": "approval must be explicit and come from the owner"}
     if approval.get("action") != action:
         return {"decision": "BLOCK", "reason": "approval action does not match requested action"}
+    if approval.get("recipient") != recipient:
+        return {"decision": "BLOCK", "reason": "approval recipient does not match requested recipient"}
     digest = str(approval.get("content_sha256", ""))
+    expected_digest = str(content_sha256)
     if len(digest) != 64 or any(c not in "0123456789abcdefABCDEF" for c in digest):
         return {"decision": "BLOCK", "reason": "approval must bind to a SHA-256 content fingerprint"}
+    if digest.lower() != expected_digest.lower():
+        return {"decision": "BLOCK", "reason": "approval content fingerprint does not match the exact content to be acted on"}
     return {
         "decision": "READY_FOR_MANUAL_EXECUTION",
         "reason": "exact action, recipient, and content fingerprint have owner approval",

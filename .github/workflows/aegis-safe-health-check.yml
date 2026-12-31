@@ -1,0 +1,36 @@
+name: AEGIS Safe Health Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-safe-health-check
+  cancel-in-progress: false
+
+jobs:
+  compile-and-test:
+    name: Compile and run isolated unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: false
+
+      - name: Compile AEGIS modules
+        run: |
+          python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py rpc_verifier.py rpc_dual_verifier.py guardian.py
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s tests -v

@@ -3,7 +3,7 @@ use pyo3::prelude::*;
 fn normalize_evm_address(value: &str) -> Option<String> {
     let value = value.trim();
     let bytes = value.as_bytes();
-    if bytes.len() != 42 || bytes.get(0..2) != Some(b"0x") {
+    if bytes.len() != 42 || bytes.get(0..2) != Some(&b"0x"[..]) {
         return None;
     }
     if !bytes[2..].iter().all(|b| b.is_ascii_hexdigit()) {

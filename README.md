@@ -89,3 +89,12 @@ Open [product/index.html](product/index.html) in a modern browser or serve this 
 Use **synthetic data only** in the public demo. The browser workbench is a demonstration, not a secure client intake portal or a hosted production service. See [browser demo guide](product/README.md).
 
 Commercial pack: [Sales one-pager](docs/SALES_ONE_PAGER.md) · [Paid pilot scope](docs/COMMERCIAL_PILOT.md) · [Quote template](docs/QUOTE_TEMPLATE.md) · [Product brief](docs/PRODUCT_BRIEF.md).
+
+
+## 4. Company Operating System — commercial execution
+
+AEGIS now documents a company-level operating model: one beachhead product, buyer profile, pilot boundary, evidence-led sales workflow, approval gates, compliance controls, scorecard definitions, 30-day validation plan, and go/no-go criteria.
+
+See [AEGIS Company Operating System v1](docs/AEGIS_COMPANY_OPERATING_SYSTEM_V1.md).
+
+The first commercial offer is a supervised ProofFlow pilot. This is an early-stage MVP: no hosted SaaS, no 24/7 service claim, and no confirmed customer or revenue is implied. The company operating database is maintained in the private Supabase schema `aegis_ops`.

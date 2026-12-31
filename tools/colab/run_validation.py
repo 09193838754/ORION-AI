@@ -11,7 +11,7 @@ import traceback
 import urllib.error
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPO = os.environ.get("AEGIS_GITHUB_REPO", "09193838754/ORION-AI")
 BRANCH = os.environ.get("AEGIS_GITHUB_BRANCH", "feature/aegis-colab-bridge-v1")
 TOKEN = os.environ.get("GH_TOKEN", "").strip()

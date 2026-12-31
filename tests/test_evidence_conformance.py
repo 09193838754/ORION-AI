@@ -60,6 +60,13 @@ class EvidenceConformanceTests(unittest.TestCase):
         ]))
         self.assertIn("RECORDS_REORDERED", {x["code"] for x in result["findings"]})
 
+    def test_duplicate_sequence_numbers_are_rejected(self):
+        result = validate_package(make_package([
+            make_record("r1", 1),
+            make_record("r2", 1),
+        ]))
+        self.assertIn("SEQUENCE_DUPLICATE", {x["code"] for x in result["findings"]})
+
     def test_stale_record_is_warning_not_silent_pass(self):
         result = validate_package(make_package([
             make_record(observed_at="2026-12-31T23:00:00Z")

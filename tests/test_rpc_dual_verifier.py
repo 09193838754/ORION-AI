@@ -33,6 +33,19 @@ class DualRPCTests(unittest.TestCase):
     def test_different_block_hash_is_disagreement(self):
         report = verify_receipts_dual([self.row()], "https://rpc-a.example", "https://rpc-b.example", FakeRPC(), FakeRPC("0x" + "c" * 64))
         self.assertEqual(report["counts"]["PROVIDER_DISAGREEMENT"], 1)
+    def test_report_redacts_endpoint_paths_and_query_secrets(self):
+        primary = "https://rpc-a.example/private/KEY_A?token=SECRET_A"
+        secondary = "https://rpc-b.example/private/KEY_B?token=SECRET_B"
+        report = verify_receipts_dual([self.row()], primary, secondary, FakeRPC(), FakeRPC())
+        rendered = str(report)
+        self.assertIn("rpc-a.example", rendered)
+        self.assertIn("rpc-b.example", rendered)
+        self.assertNotIn("KEY_A", rendered)
+        self.assertNotIn("KEY_B", rendered)
+        self.assertNotIn("SECRET_A", rendered)
+        self.assertNotIn("SECRET_B", rendered)
+        self.assertNotIn("provider_urls", report)
+
     def test_same_url_is_rejected(self):
         with self.assertRaises(ValueError): verify_receipts_dual([self.row()], "https://same.example", "https://same.example", FakeRPC(), FakeRPC())
     def test_second_provider_below_threshold_does_not_confirm(self):

@@ -236,3 +236,27 @@ Do not optimize for email volume or opens. Optimize for accepted paid diagnostic
 ## Immediate next action
 
 Run a bounded source scan for 20 dated signals across three grant/treasury ecosystems, then present the top 8 qualified accounts with source evidence and a draft one-to-one note for approval. No outreach is part of this phase.
+
+
+
+## First signal scan — 2027-01-01 (research leads, not confirmed buyers)
+
+This initial scan found a more actionable wedge than a generic list of crypto companies: operators with current, milestone-based funding and public reporting surfaces.
+
+| Candidate | Dated public signal | ProofFlow relevance | Qualification status |
+|---|---|---|---|
+| Canton Foundation Development Fund | Its official 2026–2028 roadmap publishes 28 RFP areas for Sep 2026–Sep 2027 and describes a development fund distributing grants to open-source teams. | Potential partner / ecosystem operator for evidence workpapers and grant-delivery traceability. The published RFPs are primarily technical, so this is not yet a direct ProofFlow procurement need. | Research lead; buyer and procurement route unverified. |
+| Filecoin Public Goods Funding (ProPGF) | A Dec 2026 sector review reports eight R&D RFPs open on a rolling basis from 20 Nov 2026, with milestone payments after KYC. | Strong structural fit: RFP intake, milestone delivery, and staged payments create a need for transparent evidence trails. | Research lead; confirm details and vendor intake on official ProPGF channels before outreach. |
+| Stellar Development Foundation / Stellar Community Fund | A Dec 2026 review reports SCF #46 awards announced 18 Dec 2026 and builder funding evolving in 2027, with milestone-based tranches. | Potential fit for post-award milestone evidence and payout workpapers. | Watchlist; no active procurement signal verified. |
+| Starknet Foundation | A Dec 2026 review reports Seed and Growth grant routes open, with milestone-linked awards. | Potential fit for recipient/milestone reconciliation. | Watchlist; no buyer or vendor need verified. |
+
+**Source links**
+- Canton Foundation official roadmap: https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md
+- Filecoin ProPGF RFP announcement (reported source): https://filpgf.io/blog/filecoin-r-and-d-funding-is-open-eight-requests-for-proposals/
+- Dated cross-program status review (23 Dec 2026): https://thearch.consulting/en/crypto-grants-2026/
+
+**Important exclusion update:** Do not treat old Gitcoin Grants, Optimism Grants Council, Arbitrum DAO Grant Program, or Aave Grants DAO listings as active buyer signals. The Dec 2026 review reports these routes closed, paused, or transformed. Re-check official channels before any approach.
+
+**Apollo discovery limitation:** The connected Apollo Free plan denies access to its AI prospecting endpoint. Its free company lookup returned mostly broad crypto/technology brands rather than verified grant-program operators. No paid credits were used, no Apollo records were created, and no contacts were enriched.
+
+**Next qualifying test:** Verify whether Canton or Filecoin has an explicit supplier/provider intake route or an operational owner who will accept a small evidence diagnostic. Until that is verified, these remain research leads—not customers or sales opportunities.

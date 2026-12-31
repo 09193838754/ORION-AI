@@ -1,0 +1,12 @@
+[package]
+name = "aegis-rust-core"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic, read-only evidence comparison core for AEGIS"
+
+[lib]
+name = "aegis_rust_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module"] }

@@ -122,3 +122,117 @@ Never equate an RPC response, explorer page, or matching transfer fields with in
 ## Immediate next engineering action
 
 Implement Phase 1 as an isolated Rust crate under `engine/event-fabric/`, starting with fixture ingestion and canonical envelope validation. Do not connect it to production Supabase or external RPCs in the prototype.
+
+
+---
+
+
+# AEGIS Signal-to-Contract Engine v1 — Customer acquisition design
+
+**Status:** Design specification; no outreach sent and no customer claimed  
+**Date:** 2027-01-01  
+**Product:** AEGIS ProofFlow  
+**Operating principle:** Find a buyer when a verifiable operational event creates a reason to buy, not by blasting generic cold email.
+
+## The invention: Evidence-to-Need Radar (ENR)
+
+A signal-driven customer acquisition loop that converts public evidence of a buyer's current need into a small, ranked, human-reviewed sales queue.
+
+### 1. Detect buying signals, not just company names
+
+Monitor public, attributable sources for events that imply a reconciliation or accountability workload:
+
+- New grant rounds, funding announcements, and payout schedules.
+- DAO treasury proposals, approved budgets, and milestone-based disbursements.
+- Public post-mortems, disputed payouts, missing-receipt discussions, and reporting obligations.
+- Requests for proposals, provider calls, vendor onboarding, and ecosystem partner programs.
+- New governance/finance/operations roles mentioning treasury, grants, controls, compliance, or reporting.
+- Large or recurring public disbursement programs where the operator publishes recipient and transaction data.
+
+Each signal must retain source URL, capture time, exact quote or structured fact, affected organization, and a short reason it indicates a possible ProofFlow use case. A signal is not proof of buying intent.
+
+### 2. Build an evidence graph
+
+Link:
+`Organization -> Program -> Funding/Proposal -> Payout/Milestone -> Public evidence -> Operational pain -> Buyer role`
+
+Keep entities and source observations separate. Store competing or stale claims rather than overwriting them. Every inferred edge carries confidence and its supporting source IDs.
+
+### 3. Rank by timing and product fit
+
+Score each organization 0–100 using explicit, reviewable weights:
+
+- 30: direct operational signal (RFP, provider call, active payout/milestone workflow).
+- 25: recurring grant/treasury disbursement workload.
+- 20: public evidence is available and can be reconciled read-only.
+- 15: reachable budget owner / program operator identified through public or permitted business data.
+- 10: timing signal is recent (recency decay applied).
+
+Hard exclusions: no identifiable operator, no evidence source, legal/geographic restriction, sanctions concern, or signal older than the configured freshness window. A score ranks research priority; it is not a probability of sale.
+
+### 4. Offer a tiny paid diagnostic, not a giant platform
+
+Entry product: **ProofFlow Evidence Sprint**.
+
+- One program, one network, one contract or payout dataset.
+- Up to 25–100 authorization/payout rows, depending on data quality.
+- Read-only reconciliation, exceptions register, provenance manifest, reproducible hashes, and a short decision brief.
+- Fixed scope, fixed acceptance criteria, written price quote, and no promise of audit certification.
+- Buyer supplies authorization records; public chain observations are independently checked before any “verified” claim.
+
+The sprint makes the first purchase small and creates a clear acceptance event before a larger subscription or recurring monitoring proposal.
+
+### 5. Contact the moment, with a three-line proof-led note
+
+Only after human review:
+1. State the public signal and cite its source.
+2. Explain the exact reconciliation question AEGIS can test.
+3. Offer a small, bounded evidence sprint and ask who owns the workflow.
+
+No fabricated familiarity, no generic mass mail, no unverified claims, and no automated sending. Follow-ups stop on reply, opt-out, bounce, or legal restriction.
+
+### 6. Learning loop
+
+Track funnel stages separately:
+`signal -> researched -> qualified -> approved -> contacted -> replied -> discovery -> pilot proposed -> accepted -> paid`
+
+A stage changes only when evidence exists. Replies and objections update the message and fit model; they do not silently rewrite facts. Weekly review measures:
+- signal-to-qualified rate,
+- qualified-to-reply rate,
+- reply-to-discovery rate,
+- discovery-to-paid-pilot rate,
+- time to first paid pilot,
+- delivery cost and gross margin.
+
+Do not optimize for email volume or opens. Optimize for accepted paid diagnostics and successful delivery.
+
+## Initial ideal customer profiles
+
+**Primary:** DAO foundations, grant programs, ecosystem funds, and public-goods funding operators with recurring on-chain disbursements and milestone reporting.
+
+**Secondary:** Web3 foundations and protocols that publish treasury proposals and payout records.
+
+**Channel partners:** Web3 accounting, compliance, assurance, grant-management, and ecosystem service firms that can refer or white-label evidence workpapers.
+
+**Not first targets:** major centralized exchanges, generic crypto media, staffing agencies, and large consultancies without a specific buyer signal.
+
+## First 14-day zero-infrastructure pilot
+
+- Days 1–2: select 3 ecosystems and map their official grants/treasury/procurement sources.
+- Days 3–5: capture 20 public signals with URLs and dates; discard unsubstantiated leads.
+- Days 6–7: qualify 8 organizations and identify the program/operations owner role.
+- Days 8–10: prepare 3 tailored evidence briefs using public data only.
+- Days 11–14: request human approval for up to 3 highly specific outreach messages; send only after approval.
+- Success threshold: at least 3 qualified discovery conversations or one accepted paid diagnostic. These are targets, not achieved results.
+
+## Data and compliance guardrails
+
+- Use public sources and properly licensed business data; respect website terms, rate limits, privacy rules, sanctions, export controls, and applicable marketing/anti-spam laws.
+- Do not scrape private communities, bypass access controls, infer sensitive personal attributes, or use personal emails without a lawful basis.
+- Do not enrich contacts with paid credits or create Apollo records without explicit approval.
+- Never send an email, publish a forum post, sign a contract, or accept funds autonomously.
+- No customer, partnership, pipeline value, or revenue is claimed until independently evidenced.
+
+## Immediate next action
+
+Run a bounded source scan for 20 dated signals across three grant/treasury ecosystems, then present the top 8 qualified accounts with source evidence and a draft one-to-one note for approval. No outreach is part of this phase.

@@ -105,3 +105,12 @@ DAO accounting and treasury firms already offer broad reconciliation, reporting,
 Track: sourced target accounts; verified role-based contact routes; tailored drafts; approved sends; provider-confirmed sends; replies; qualified conversations; scopes requested; quotes issued; pilots accepted; deliverables accepted; verified collected revenue by asset/network; direct costs; founder hours; contribution margin; defects; rework; data freshness; security/compliance blockers.
 
 **Rule:** report only evidence-backed states. Prospects are not customers; drafts are not outreach; quotes are not revenue; gross receipts are not profit.
+
+
+## 11. Dated public evidence register (checked 2026-12-31)
+
+- Arbitrum Foundation grants directory: https://arbitrum.foundation/grants — currently labels the Stablecoin Growth Program, Security Program, Dune Credit Program, and ArbiFuel as active; the former Arbitrum DAO Grant Program is marked inactive/program complete. This supports researching current program operators, not assuming they need or will buy ProofFlow.
+- Uniswap Council Season 4 operational report: https://gov.uniswap.org/t/uniswap-council-uc-season-4-report/26064 — describes operational coordination, incentive programs, and treasury-related administration. It is historical evidence of a relevant workflow, not confirmation of current procurement or an active buying need.
+- Basislane DAO/foundation services: https://basislane.com/daos-foundations/ — markets monthly/quarterly DAO treasury reporting, multisig reconciliation, grant registers, and related services, with a published DAO reporting price from $2,000/month. This is a competitor's advertised offer, not an independently verified transaction or a validated price for AEGIS.
+- Uniswap governance overview: https://developers.uniswap.org/docs/ecosystem/governance/overview — documents governance authority over treasury spending and other decisions; use official current process documentation when tailoring a proposal.
+

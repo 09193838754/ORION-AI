@@ -14,6 +14,11 @@ def sha256_file(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
+def _md_cell(value: Any) -> str:
+    """Escape untrusted values before placing them in Markdown table cells."""
+    return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
 def markdown_report(report: dict[str, Any], auth_file: Path, receipt_file: Path) -> str:
     counts = report["reconciliation_counts"]
     lines = [
@@ -37,15 +42,14 @@ def markdown_report(report: dict[str, Any], auth_file: Path, receipt_file: Path)
     else:
         lines += ["| Priority | Status | Transaction hash | Reason / next step |", "|---|---|---|---|"]
         for item in report["triage_queue"]:
-            tx = item.get("tx_hash") or "(missing)"
-            why = "; ".join(str(x) for x in item.get("why", []))
-            action = item.get("recommended_action", "")
-            safe = (why + " — " + action).replace("|", "\\|").replace("\n", " ")
-            lines.append(f"| {item['priority']} | {item['status']} | {tx} | {safe} |")
+            tx = _md_cell(item.get("tx_hash") or "(missing)")
+            why = _md_cell("; ".join(str(x) for x in item.get("why", [])))
+            action = _md_cell(item.get("recommended_action", ""))
+            lines.append(f"| {_md_cell(item.get('priority', ''))} | {_md_cell(item.get('status', ''))} | {tx} | {why} — {action} |")
     lines += [
         "", "## Source files", "",
-        f"- Authorizations: {auth_file.name} (SHA-256 {sha256_file(auth_file)})",
-        f"- Receipts: {receipt_file.name} (SHA-256 {sha256_file(receipt_file)})",
+        f"- Authorizations: {_md_cell(auth_file.name)} (SHA-256 {sha256_file(auth_file)})",
+        f"- Receipts: {_md_cell(receipt_file.name)} (SHA-256 {sha256_file(receipt_file)})",
         "", "## Interpretation limits", "",
         "- VERIFIED means supplied fields match under deterministic rules; it does not establish governance legitimacy.",
         "- UNKNOWN means no receipt row was supplied; it is not proof of non-payment.",

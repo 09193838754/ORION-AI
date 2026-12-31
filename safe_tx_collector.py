@@ -123,16 +123,28 @@ def collect_safe_transactions(
     seen = set()
     unique = []
     for row in records:
-        # Keep distinct record types even if they reference the same transaction hash.
-        key = (str(row.get("tx_type") or ""), str(row.get("transactionHash") or row.get("txHash") or "").lower(),
-               str(row.get("safeTxHash") or "").lower())
+        # A single transaction hash may legitimately have multiple indexed
+        # transfer rows. Prefer Safe's transferId; otherwise fingerprint the
+        # full canonical record so distinct rows are not collapsed.
+        transfer_id = str(row.get("transferId") or row.get("transfer_id") or "")
+        if transfer_id:
+            record_identity = ("transfer", transfer_id.lower())
+        else:
+            canonical = json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            record_identity = ("record", canonical)
+        key = (
+            str(row.get("tx_type") or "").upper(),
+            str(row.get("transactionHash") or row.get("txHash") or "").lower(),
+            str(row.get("safeTxHash") or "").lower(),
+            record_identity,
+        )
         if key not in seen:
             seen.add(key)
             unique.append(row)
 
     return {
         "product": "AEGIS Safe Evidence Collector",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "source": {
             "provider": "Safe Transaction Service",

@@ -55,6 +55,28 @@ class SafeCollectorTests(unittest.TestCase):
         with self.assertRaises(SafeServiceError):
             collect_safe_transactions(SAFE, fetch=lambda _: {"count": 0, "results": {}})
 
+    def test_counts_distinct_transfer_ids_with_same_transaction_hash(self):
+        tx_hash = "0x" + "a" * 64
+        common = {"tx_type": "ETHEREUM_TRANSACTION", "transactionHash": tx_hash}
+        pages = [{
+            "count": 1,
+            "next": None,
+            "results": [
+                {**common, "transferId": "transfer-1", "value": "10"},
+                {**common, "transferId": "transfer-2", "value": "20"},
+                {**common, "transferId": "transfer-1", "value": "10"},
+            ],
+        }]
+
+        result = collect_safe_transactions(
+            SAFE,
+            fetch=lambda _: pages[0],
+        )
+        self.assertEqual(result["raw_record_count"], 3)
+        self.assertEqual(result["deduplicated_record_count"], 2)
+        self.assertEqual(len(result["records"]), 3)
+        self.assertEqual(result["records"][0]["tx_type"], "ETHEREUM_TRANSACTION")
+
     def test_bounds_pages(self):
         with self.assertRaises(ValueError):
             collect_safe_transactions(SAFE, max_pages=11, fetch=lambda _: {})

@@ -11,8 +11,8 @@ Project: `ubhvpgkufsbwxjcwwhar`
 - The connected project is on the Free plan.
 - Current Supabase documentation says Free projects should regularly export data with the Supabase CLI and maintain off-site backups; automatic daily backups are described for Pro, Team, and Enterprise.
 - No backup listing/restore management action is available through the connected project tools in this session.
-- No verified off-site backup destination or restore target is connected.
-- Therefore a complete backup has **not** been created or verified in this run.
+- **Founder selected private Google Drive as the intended off-site destination.** However, the Google Drive connector is currently unavailable in this ChatGPT workspace (listed as disabled by administrator / installation unavailable); no Drive account, private folder, or upload permission is connected or verified.
+- Therefore a complete backup has **not** been created or verified in this run. Selecting Google Drive is a destination decision, not proof of access or backup completion.
 - A SQL view or a copy inside the same database is not a backup and does not reduce database usage.
 - GitHub repository is public; production database dumps must never be uploaded to this repository, public releases, or public workflow artifacts.
 
@@ -49,7 +49,7 @@ Project: `ubhvpgkufsbwxjcwwhar`
 ## Recommended archive architecture
 
 ### Phase A — establish a genuine off-site backup (mandatory gate)
-1. Obtain a secure destination controlled by the project owner: encrypted private object storage or private Google Drive, not a public GitHub artifact.
+1. Connect a private Google Drive account and designate a private folder controlled by the project owner. Verify that the folder is not link-public and that the connected identity has only the required access.
 2. Use the Supabase CLI backup path documented by Supabase, with a restricted one-time credential stored only in the runner's secret store.
 3. Export roles, schema, and data as separate artifacts; preserve migration history separately and document exclusions such as Vault secrets, Edge Functions, cron definitions, and Storage objects.
 4. Encrypt at rest before upload; use least-privilege destination credentials; never place connection strings or tokens in source code, logs, or this public repository.
@@ -83,7 +83,7 @@ Project: `ubhvpgkufsbwxjcwwhar`
 
 ## Blocker
 
-The next step cannot safely be completed until a private off-site archive destination and a secure credential path are available. The connected tools cannot download a complete database dump or verify an off-site restore in this session. No backup is claimed.
+Google Drive is the selected destination, but its connector is disabled by the workspace administrator and no private folder or credential path is connected. The next step requires enabling an approved Drive integration or using a different private destination only after the founder explicitly selects it. The connected tools cannot download a complete database dump or verify an off-site restore in this session. No backup is claimed.
 
 ## Acceptance criteria
 

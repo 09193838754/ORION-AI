@@ -29,8 +29,16 @@ jobs:
 
       - name: Compile AEGIS modules
         run: |
-          python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py rpc_verifier.py rpc_dual_verifier.py guardian.py
+          python -m py_compile scanner.py proofflow.py intelligence.py ingest.py proofflow_release.py rpc_verifier.py rpc_dual_verifier.py guardian.py evidence_conformance.py
 
-      - name: Run unit tests
+      - name: Run repository unit tests
         run: |
           python -m unittest discover -s tests -v
+
+      - name: Run evidence conformance acceptance tests
+        run: |
+          python -m unittest discover -s tests -p "test_evidence_conformance.py" -v
+
+      - name: Validate synthetic evidence fixture
+        run: |
+          python evidence_conformance.py docs/samples/evidence-package-valid.synthetic.json

@@ -13,7 +13,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = os.environ.get("AEGIS_GITHUB_REPO", "09193838754/ORION-AI")
-BRANCH = os.environ.get("AEGIS_GITHUB_BRANCH", "feature/aegis-rust-core-v1")
+BRANCH = os.environ.get("AEGIS_GITHUB_BRANCH", "feature/aegis-colab-bridge-v1")
 TOKEN = os.environ.get("GH_TOKEN", "").strip()
 
 def run_step(name, command, cwd=ROOT, timeout=1800):

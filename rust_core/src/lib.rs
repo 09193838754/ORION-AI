@@ -1,7 +1,6 @@
 use pyo3::prelude::*;
 
 fn normalize_evm_address(value: &str) -> Option<String> {
-    let value = value.trim();
     let bytes = value.as_bytes();
     if bytes.len() != 42 || bytes.get(0..2) != Some(&b"0x"[..]) {
         return None;
@@ -13,7 +12,6 @@ fn normalize_evm_address(value: &str) -> Option<String> {
 }
 
 fn validate_raw_amount(value: &str) -> Result<&str, &'static str> {
-    let value = value.trim();
     if value.is_empty() {
         return Err("AMOUNT_MISSING");
     }
@@ -206,4 +204,199 @@ mod tests {
             ("NOT_EVALUABLE", "CHAIN_ID_INVALID")
         );
     }
+
+    // Fail-closed edge-case matrix. Whitespace is rejected rather than silently normalized.
+    #[test]
+    fn rejects_whitespace_in_token_address() {
+        assert_eq!(
+            compare_fields(42161, " 0xAbCd000000000000000000000000000000001234", RECIPIENT, "1",
+                42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AUTH_TOKEN_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_uppercase_hex_prefix() {
+        assert_eq!(
+            compare_fields(42161, "0XAbCd000000000000000000000000000000001234", RECIPIENT, "1",
+                42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AUTH_TOKEN_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_non_hex_address_character() {
+        assert_eq!(
+            compare_fields(42161, "0xgggg000000000000000000000000000000001234", RECIPIENT, "1",
+                42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AUTH_TOKEN_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_short_recipient_address() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, "0x1234", "1", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AUTH_RECIPIENT_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_receipt_token() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161, "bad", RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "RECEIPT_TOKEN_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_receipt_recipient() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161, TOKEN, "bad", "1"),
+            ("NOT_EVALUABLE", "RECEIPT_RECIPIENT_INVALID")
+        );
+    }
+
+    #[test]
+    fn rejects_empty_amount() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_MISSING")
+        );
+    }
+
+    #[test]
+    fn rejects_signed_amount() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "+1", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn rejects_negative_amount() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "-1", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn rejects_scientific_notation_amount() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1e6", 42161, TOKEN, RECIPIENT, "1000000"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn rejects_amount_with_whitespace() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, " 1", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn rejects_amount_with_trailing_whitespace() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1 ", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn rejects_decimal_amount() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1.5", 42161, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_UNSIGNED_INTEGER")
+        );
+    }
+
+    #[test]
+    fn receipt_zero_amount_is_not_evaluable() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161, TOKEN, RECIPIENT, "0"),
+            ("NOT_EVALUABLE", "AMOUNT_ZERO_NOT_ALLOWED")
+        );
+    }
+
+    #[test]
+    fn receipt_leading_zero_amount_is_not_evaluable() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "10", 42161, TOKEN, RECIPIENT, "010"),
+            ("NOT_EVALUABLE", "AMOUNT_NOT_CANONICAL")
+        );
+    }
+
+    #[test]
+    fn receipt_chain_zero_is_not_evaluable() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 0, TOKEN, RECIPIENT, "1"),
+            ("NOT_EVALUABLE", "CHAIN_ID_INVALID")
+        );
+    }
+
+    #[test]
+    fn exact_match_does_not_treat_different_chain_ids_as_equal() {
+        assert_eq!(
+            compare_fields(1, TOKEN, RECIPIENT, "1", 42161, TOKEN, RECIPIENT, "1"),
+            ("MISMATCH", "CHAIN_ID_MISMATCH")
+        );
+    }
+
+    #[test]
+    fn different_amount_digit_length_is_mismatch() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "999", 42161, TOKEN, RECIPIENT, "1000"),
+            ("MISMATCH", "AMOUNT_RAW_MISMATCH")
+        );
+    }
+
+    #[test]
+    fn token_case_is_normalized_without_changing_address_bytes() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161,
+                "0xabcd000000000000000000000000000000001234", RECIPIENT, "1"),
+            ("MATCH", "ALL_FIELDS_MATCH")
+        );
+    }
+
+    #[test]
+    fn recipient_case_is_normalized_without_changing_address_bytes() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161, TOKEN,
+                "0x123400000000000000000000000000000000ABCD", "1"),
+            ("MATCH", "ALL_FIELDS_MATCH")
+        );
+    }
+
+    #[test]
+    fn valid_large_raw_amount_is_compared_as_text() {
+        let large = "115792089237316195423570985008687907853269984665640564039457584007913129639935";
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, large, 42161, TOKEN, RECIPIENT, large),
+            ("MATCH", "ALL_FIELDS_MATCH")
+        );
+    }
+
+    #[test]
+    fn large_raw_amount_difference_is_detected_exactly() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT,
+                "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+                42161, TOKEN, RECIPIENT,
+                "115792089237316195423570985008687907853269984665640564039457584007913129639934"),
+            ("MISMATCH", "AMOUNT_RAW_MISMATCH")
+        );
+    }
+
+    #[test]
+    fn receipt_amount_missing_is_not_evaluable() {
+        assert_eq!(
+            compare_fields(42161, TOKEN, RECIPIENT, "1", 42161, TOKEN, RECIPIENT, ""),
+            ("NOT_EVALUABLE", "AMOUNT_MISSING")
+        );
+    }
+
 }

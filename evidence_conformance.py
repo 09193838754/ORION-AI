@@ -137,7 +137,11 @@ def validate_package(package: Any) -> dict[str, Any]:
     for missing in sorted(set(expected) - present):
         add("EXPECTED_RECORD_MISSING", "error", missing, "Expected record is absent from the package.")
 
-    if sequences and [x[0] for x in sequences] != sorted(x[0] for x in sequences):
+    sequence_values = [x[0] for x in sequences]
+    if len(sequence_values) != len(set(sequence_values)):
+        add("SEQUENCE_DUPLICATE", "error", "", "Each record must have a unique sequence number.")
+
+    if sequences and sequence_values != sorted(sequence_values):
         add("RECORDS_REORDERED", "error", "", "Records are not ordered by ascending sequence.")
 
     findings.sort(key=lambda item: (

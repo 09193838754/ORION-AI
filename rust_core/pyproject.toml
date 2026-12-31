@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "aegis-rust-core"
+version = "0.1.0"
+requires-python = ">=3.9"
+description = "Optional Rust acceleration core for AEGIS"
+
+[tool.maturin]
+module-name = "aegis_rust_core"

@@ -30,6 +30,9 @@ class DualRPCTests(unittest.TestCase):
         self.assertEqual(report["counts"]["DUAL_PROVIDER_CONFIRMED"], 1)
         self.assertTrue(report["read_only"])
         self.assertFalse(report["transaction_submitted"])
+        self.assertTrue(report["two_endpoint_verification"])
+        self.assertFalse(report["independent_rpc_agreement"])
+        self.assertFalse(report["independent_provider_identity_verified"])
     def test_different_block_hash_is_disagreement(self):
         report = verify_receipts_dual([self.row()], "https://rpc-a.example", "https://rpc-b.example", FakeRPC(), FakeRPC("0x" + "c" * 64))
         self.assertEqual(report["counts"]["PROVIDER_DISAGREEMENT"], 1)

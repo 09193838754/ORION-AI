@@ -1,0 +1,20 @@
+{
+  "generated_at": "2027-01-01T00:05:00Z",
+  "expected_record_ids": ["r1"],
+  "disclosure_profile": {
+    "allowed_fields": ["event"],
+    "max_age_seconds": 600
+  },
+  "records": [
+    {
+      "record_id": "r1",
+      "sequence": 1,
+      "observed_at": "2027-01-01T00:00:00Z",
+      "source_ref": "synthetic-authorized-export:fixture-01",
+      "payload": {
+        "event": "payout"
+      },
+      "payload_sha256": "6ea1635254e9221d0a6720c8e36518a7f56de8142410853f6bf6f4626aff66f3"
+    }
+  ]
+}

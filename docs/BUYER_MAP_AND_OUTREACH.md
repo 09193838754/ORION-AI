@@ -88,3 +88,23 @@ Initial pilot hypothesis: one organization, one reporting period, one EVM networ
 - Gate D: signed pilot agreement.
 - Gate E: payment received and independently confirmed.
 Until each gate is evidenced, report the corresponding count as zero.
+
+
+## Market refresh — 2026-12-31
+
+This addendum supersedes stale assumptions in the earlier buyer ranking where current governance structure has changed.
+
+- **Arbitrum Foundation / Arbitrum DAO remains the first discovery lane.** The official grants-program source links the Arbitrum governance forum and foundation transparency/reporting materials. Treat the existing Arbitrum DAO and newly recorded Arbitrum Foundation as two related prospect records, not as two confirmed buying centers. No named buyer contact has been verified. Source: https://arbitrumfoundation.notion.site/53ad99f665d946adb58bf92e82438fd5?v=efcd2d955fa54bcfaabaa46812732206
+- **Uniswap's UAC is now named the Uniswap Council (UC).** Its Season 5 renewal describes existing operational coordination, vendor oversight, accounting and treasury processes, and a move away from its prior escrow intermediary model. This makes UC a low-priority hypothesis for an independent cross-check or ecosystem relationship, not a prospect to approach with claims that it lacks controls. Source: https://gov.uniswap.org/t/uniswap-council-uc-season-5-renewal/26065
+- **Optimism Grants Council is not a priority target.** A 2026 governance proposal seeks its dissolution as the Collective streamlines its structure; the Foundation says it will continue select strategic grants. Reassess the current grant owner before any approach. Source: https://gov.optimism.io/t/council-dissolution-proposal-dissolve-the-grants-council/10732
+
+## CRM state after this refresh
+
+- Prospect accounts in Supabase: 3 (Arbitrum DAO, Arbitrum Foundation, Uniswap Council).
+- Contacts verified: 0.
+- Outreach sent: 0.
+- Open deals: 0.
+- Confirmed revenue: 0.
+- All three records are uncontacted hypotheses. The Uniswap Council fit score is deliberately low because its published operating model overlaps with the service.
+
+No outbound message has been sent.

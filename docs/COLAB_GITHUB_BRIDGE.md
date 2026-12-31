@@ -1,25 +1,16 @@
-# AEGIS GitHub ↔ Google Colab bridge
+# AEGIS GitHub and Google Colab bridge (v2)
 
-## What it does
-1. Colab clones the public repository at `feature/aegis-colab-bridge-v1`.
-2. Installs Rust in the temporary Colab runtime.
-3. Runs `cargo test` for `rust_core`.
-4. Runs the Python unittest suite.
-5. Builds the PyO3 extension with maturin and runs a Python import/smoke test when build succeeds.
-6. If a GitHub token is supplied through Colab Secrets as `GH_TOKEN`, uploads a timestamped JSON report to `reports/colab/` on `feature/aegis-colab-bridge-v1`.
+## Purpose
+The bridge runs checks in a temporary Colab runtime and publishes a timestamped JSON report to the feature branch. ChatGPT can then read the report from GitHub without access to the live Colab kernel.
 
-## Start
-Open `notebooks/AEGIS_GitHub_Colab_Bridge.ipynb` in Google Colab and run cells from top to bottom. Colab is a temporary interactive runtime, not a guaranteed 24/7 service.
+## Run
+Open the notebook notebooks/AEGIS_GitHub_Colab_Bridge.ipynb in Colab and run all cells from top to bottom. It checks Rust unit tests, Python unit tests, builds the PyO3 wheel with maturin, installs it, and runs binding smoke tests.
 
-## GitHub token
-Create a fine-grained personal access token restricted to repository `09193838754/ORION-AI` with **Contents: Read and write** only. Add it in Colab's Secrets panel under the exact name `GH_TOKEN`, and enable notebook access to that secret. Never paste the token into notebook cells or chat. The token is used only to create a report file on the named feature branch; it is not used for workflows, deployments, releases, or production changes. You may omit the token to run tests and download the report manually.
+## One-time secret setup
+In Colab's left-side Secrets panel, add a fine-grained GitHub token named GH_TOKEN. Restrict it to 09193838754/ORION-AI and grant Contents: Read and write only. Enable notebook access to that secret. Never paste the token into chat or a notebook cell. No Actions, administration, secrets-management, or deletion permission is needed.
 
-## Report interpretation
-Each test step has its own exit code and output tail. A failed step remains visible in the report; no result is silently treated as a pass. The report identifies the tested commit. It contains no wallet credentials or private keys.
+## Report delivery
+Successful upload creates a timestamped JSON report under reports/colab/ on feature/aegis-colab-bridge-v2. The runner retries transient upload errors up to three times, prints the HTTP status and path, saves a local copy regardless, and returns a non-zero process status if any validation step fails. If the token is absent or upload fails, the local JSON report remains available in the Colab file browser.
 
-## Boundaries
-- Read-only with respect to blockchain networks.
-- No wallet connection, signing, transaction submission, custody, or asset movement.
-- Does not merge PRs, deploy, publish releases, send outreach, or alter production.
-- Rust is not considered integrated or production-ready until Colab reports a successful compile, unit tests, Python extension build, and smoke test, followed by code review.
-- A successful comparator test validates only supplied field comparison; it is not on-chain verification, audit, finality, or proof of authorization.
+## Security and scope
+No wallet credentials, private keys, signing, transaction submission, custody, asset movement, production deployment, outreach, or merge. This is report-based synchronization, not direct access to Colab's live memory or terminal. Colab is not guaranteed to run 24/7.

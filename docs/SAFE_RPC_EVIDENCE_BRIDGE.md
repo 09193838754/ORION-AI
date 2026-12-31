@@ -1,6 +1,6 @@
 # AEGIS Safe-to-RPC Evidence Bridge v0.1
 
-**Status:** v0.2 committed to the existing review branch only. Unit tests are authored but not executed; no live Safe API or RPC calls are claimed.
+**Status:** v0.2 bridge; collector pagination/counting hardening committed to the existing review branch only. Unit tests are authored but not executed; no live Safe API or RPC calls are claimed.
 
 ## Purpose
 Conservatively normalize explicit ERC-20 transfer entries in a Safe Transaction Service snapshot and pair each with exactly one authorization row by transaction hash. The adapter supports the documented Safe v2 flat `ETHEREUM_TRANSACTION` transfer records as well as nested transfer arrays used by fixtures. The resulting claims can be passed to the existing two-endpoint rpc_dual_verifier.py.
@@ -8,9 +8,9 @@ Conservatively normalize explicit ERC-20 transfer entries in a Safe Transaction 
 ## Flow
 1. Fetch an executed-transaction snapshot with safe_tx_collector.py.
 2. Load sanitized authorization JSON as a list of objects.
-3. Call normalize_safe_transfers(snapshot, authorizations).
-4. Only a unique authorization match with matching token, recipient, raw amount, and optional sender becomes a dual-RPC claim.
-5. Call verify_safe_snapshot(...) with two HTTPS RPC URLs and human-review the result.
+3. Collector follows bounded same-origin pagination and preserves raw rows; its distinct-record count uses Safe transfer IDs where available so multiple transfer rows sharing one transaction hash are not collapsed. The API's advertised `count` is treated as advisory because Safe documents a same-hash pagination/count caveat.\n4. Call normalize_safe_transfers(snapshot, authorizations).
+5. Only a unique authorization match with matching token, recipient, raw amount, and optional sender becomes a dual-RPC claim.
+6. Call verify_safe_snapshot(...) with two HTTPS RPC URLs and human-review the result.
 
 ## Exception handling
 - NO_TRANSFER_DETAILS: Safe row does not include a transfers array.

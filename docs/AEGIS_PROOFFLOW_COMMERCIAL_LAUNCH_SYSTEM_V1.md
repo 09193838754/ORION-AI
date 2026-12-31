@@ -114,3 +114,28 @@ Track: sourced target accounts; verified role-based contact routes; tailored dra
 - Basislane DAO/foundation services: https://basislane.com/daos-foundations/ — markets monthly/quarterly DAO treasury reporting, multisig reconciliation, grant registers, and related services, with a published DAO reporting price from $2,000/month. This is a competitor's advertised offer, not an independently verified transaction or a validated price for AEGIS.
 - Uniswap governance overview: https://developers.uniswap.org/docs/ecosystem/governance/overview — documents governance authority over treasury spending and other decisions; use official current process documentation when tailoring a proposal.
 
+
+
+## 12. The AEGIS Signal-to-Cash Evidence Loop (the integrated operating mechanism)
+
+This is the proposed company-level differentiator: connect the existing OmniScan research engine, ProofFlow evidence engine, CRM, and revenue ledger into one measurable loop. It is an operating design, not a claim that the full automation is already deployed.
+
+1. **Signal intake (OmniScan):** collect public grant calls, procurement notices, governance proposals, audit contests, ecosystem program updates, and relevant public treasury reporting. Preserve source URL, observed date, status, deadline, and raw evidence.
+2. **Two-lane classification:** classify each signal as (A) an opportunity AEGIS may apply for, or (B) a prospective buyer/problem signal for ProofFlow. Never mix grant eligibility with customer intent.
+3. **Evidence qualification:** score source quality, freshness, buyer/problem fit, delivery feasibility, legal/geographic eligibility, and cost. Reject stale, closed, unverifiable, or compliance-infeasible records.
+4. **Proof artifact:** where only public information is needed, produce a small sample evidence map that demonstrates the buyer's problem without exposing private data or alleging misconduct.
+5. **Human-approved conversion:** prepare an individualized draft and scope. The founder approves the exact recipient, content, fee, and commitments before any external action.
+6. **Delivery and acceptance:** run the bounded deterministic ProofFlow workflow on agreed sanitized inputs, have a human review exceptions, and record customer acceptance.
+7. **Revenue evidence:** reconcile the actual payment against the written agreement and record asset, network, transaction, payer, amount, fees, and timestamp. Only then recognize collected revenue.
+8. **Learning loop:** measure reply rate, conversion, delivery time, defects, rework, direct cost, and contribution margin. Stop features and segments that do not improve buyer outcomes or economics.
+
+### Why this is stronger than a generic AI dashboard
+
+- It links every sales claim to a source and every delivery result to reproducible evidence.
+- It uses one product to solve one expensive, bounded operational pain before attempting broad SaaS.
+- It separates public intelligence, buyer qualification, client delivery, and verified cash collection.
+- It makes profitability measurable rather than inferred from activity or token balances.
+
+### Operating rule
+
+No stage advances merely because an AI agent generated text. Each transition requires its defined evidence: source record, verified buyer role, approved message, written scope, accepted deliverable, or confirmed payment. AI can prepare and check; the founder retains authority over consequential external actions.

@@ -158,3 +158,26 @@ These are account-level research leads, not verified buyer intent, contacts, or 
 
 First research the operator, not every grant applicant. Prioritize accounts with recurring multi-recipient payouts, milestone-based releases, public evidence expectations, and a discoverable official vendor route. Before outreach, find a current role-based contact from the account's own website/forum and document why the contact is relevant. If no official route or buyer authority can be verified, keep the account in research-only status.
 
+
+
+## 14. Live qualification refresh — 2026-12-31
+
+### Priority adjustments from current primary sources
+
+1. **Optimism Foundation — highest research priority, not qualified.** The June 25, 2026 dissolution proposal states that remaining milestone monitoring would move to the Foundation through a third-party contractor agreement after the Grants Council and Milestones and Metrics Council were dissolved. This is a credible vendor-workflow trigger, but not an RFP, open budget, or invitation. Route: identify the Foundation's current official procurement/vendor channel and whether a contractor scope is still active. Source: https://gov.optimism.io/t/council-dissolution-proposal-dissolve-the-milestones-and-metrics-council/10733
+2. **Arbitrum Foundation — medium research priority.** Its official grants page currently lists active Stablecoin Growth, Security, Dune Credit, and ArbiFuel programs, but these programs do not themselves prove demand for payout reconciliation. Qualify a specific program operator and operational pain before pitching. Source: https://arbitrum.foundation/grants
+3. **Lido LEGO / Lido Governance — medium-low research priority.** A January 2026 governance discussion explicitly raises the balance between privacy in payroll/grant payouts and retaining an accountability signal. This is adjacent to ProofFlow but the discussion proposes a ZK privacy layer, which AEGIS does not currently implement. Do not claim that ProofFlow solves ZK privacy. Source: https://research.lido.fi/t/enhancing-privacy-implementing-zk-commitments-for-lido-payroll-grants/11145
+4. **Uniswap Council — low-to-medium research priority.** Season 5 renewal material describes a shift away from the previous intermediary disbursement model and toward predefined budgets / DUNI-associated execution. This may reduce the old reconciliation use case; any pitch must be framed as an independent evidence-preparation add-on, not as replacing the Council's existing accounting. Source: https://gov.uniswap.org/t/uniswap-council-uc-season-5-renewal/26065
+5. **Rocket Pool GMC — excluded from automated grant/application lane.** The current Round 44 thread explicitly says applications must be submitted by genuine applicants and not by an AI agent or automated system. AEGIS must not submit or automate an application there. Source: https://dao.rocketpool.net/t/round-44-gmc-call-for-grant-applications-deadline-is-january-7/4216
+
+### Current CRM treatment
+
+Optimism Foundation and Lido LEGO / Lido Governance have been added to the private aegis_ops.accounts prospect register as identified, with compliance not_reviewed; neither has a verified contact or deal. Existing Arbitrum DAO, Arbitrum Foundation, and Uniswap Council records remain prospects, not customers. No outbound contact has been made in this refresh.
+
+### Next qualification gates
+
+- Optimism Foundation: verify the current contractor arrangement is active and locate an official vendor/procurement route.
+- Arbitrum Foundation: identify a program operations owner and validate a specific reconciliation gap.
+- Lido: determine whether the accountability issue remains open and whether a non-ZK evidence workpaper would help.
+- Uniswap: confirm Season 5 operating model and whether any external reconciliation work is actually purchased.
+- If no current buyer or official route is verifiable, keep the account in identified/research-only state.

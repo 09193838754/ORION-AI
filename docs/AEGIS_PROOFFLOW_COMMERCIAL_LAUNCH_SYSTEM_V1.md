@@ -181,3 +181,12 @@ Optimism Foundation and Lido LEGO / Lido Governance have been added to the priva
 - Lido: determine whether the accountability issue remains open and whether a non-ZK evidence workpaper would help.
 - Uniswap: confirm Season 5 operating model and whether any external reconciliation work is actually purchased.
 - If no current buyer or official route is verifiable, keep the account in identified/research-only state.
+
+
+## 15. Contact-route preparation — 2026-12-31
+
+- Optimism's official Get in Touch page lists hello@optimism.com for partnership and product introductions: https://optimism.com/get-in-touch/ . This is a general contact route, not a verified procurement inbox.
+- An unsent Gmail draft was prepared asking to be routed to the correct team to determine whether a bounded ProofFlow evidence-workpaper pilot is relevant. The draft makes no claim that an active procurement need exists and includes the public repository URL. It is not sent pending founder approval.
+- Arbitrum's official contact page provides a web contact form; no form was submitted. https://arbitrum.io/contact
+- Lido's official LEGO process directs contributors to contact a relevant LEGO member via Telegram; no individual was messaged. https://lido.fi/lego
+- No verified named decision-maker, procurement invitation, quote request, or buyer commitment has been established.

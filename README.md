@@ -41,7 +41,11 @@ python rpc_verifier.py --receipts receipts.json --chain-id 137 --rpc-url https:/
 
 The default endpoint is the public Arbitrum One RPC at `https://arb1.arbitrum.io/rpc`. An alternative HTTPS endpoint can be passed with `--rpc-url`. Do not put credentials in the URL. The verifier never requests wallet access or signs/submits transactions.
 
-The verifier supports EVM-compatible networks that expose standard JSON-RPC receipts and ERC-20 Transfer logs; it does not automatically discover networks or validate token registries. Possible single-provider outcomes include `CONFIRMATION_THRESHOLD_MET`, `PENDING_CONFIRMATIONS`, `REORG_DETECTED`, `MISMATCH_ONCHAIN`, `FAILED_ONCHAIN`, `UNKNOWN`, `RPC_ERROR`, and `NOT_EVALUABLE`. Block-hash consistency in single-provider mode is checked against that same provider.\n\n### Optional dual-provider corroboration\n\n`rpc_dual_verifier.py` adds `verify_receipts_dual(...)`. It queries two separately configured HTTPS JSON-RPC endpoints and returns `DUAL_PROVIDER_CONFIRMED` only when both independently meet the configured confirmation threshold and agree on receipt block number and hash. Conflicting results become `PROVIDER_DISAGREEMENT`; incomplete evidence is never promoted to confirmed. Different URLs do not prove different operators or independent consensus. The mode remains read-only. Unit tests: `python -m unittest discover -s tests -v`. A confirmation threshold is not protocol finality. A matching transfer event does not prove DAO authorization, payer identity, or legal entitlement. Native-asset transfers and internal calls are not evaluated.
+The verifier supports EVM-compatible networks that expose standard JSON-RPC receipts and ERC-20 Transfer logs; it does not automatically discover networks or validate token registries. Possible single-provider outcomes include `CONFIRMATION_THRESHOLD_MET`, `PENDING_CONFIRMATIONS`, `REORG_DETECTED`, `MISMATCH_ONCHAIN`, `FAILED_ONCHAIN`, `UNKNOWN`, `RPC_ERROR`, and `NOT_EVALUABLE`. Block-hash consistency in single-provider mode is checked against that same provider.
+
+### Optional dual-provider corroboration
+
+`rpc_dual_verifier.py` adds `verify_receipts_dual(...)`. It queries two separately configured HTTPS JSON-RPC endpoints and returns `DUAL_PROVIDER_CONFIRMED` only when both independently meet the configured confirmation threshold and agree on receipt block number and hash. Conflicting results become `PROVIDER_DISAGREEMENT`; incomplete evidence is never promoted to confirmed. Different URLs do not prove different operators or independent consensus. The mode remains read-only. Unit tests: `python -m unittest discover -s tests -v`. A confirmation threshold is not protocol finality. A matching transfer event does not prove DAO authorization, payer identity, or legal entitlement. Native-asset transfers and internal calls are not evaluated.
 
 ## 4. Guardian — safe health supervisor
 
@@ -56,6 +60,12 @@ python guardian.py
 
 Google Colab is manually launched and free sessions may disconnect; continuous 24/7 monitoring is not guaranteed.
 
+## 5. Public Grant Review — report-first service
+
+AEGIS can also produce a public-source evidence review for a DAO grant program without asking the buyer to install software or provide private data. The review maps governance authorization, reported allocation, onchain execution/transfer evidence where independently retrievable, recipient, and public deliverable/acceptance references. Every case is classified by evidence coverage, not by suspicion.
+
+**Sample:** [Uniswap UAC Season 3 public grant disbursement review](docs/SAMPLE_PUBLIC_GRANT_REVIEW_UNISWAP_UAC_SEASON3.md). This is a preliminary desk-based report from published sources; it does not claim independent transaction-level reconciliation for every case.
+
 ## Safety and evidence limits
 
 - Read-only. No wallet connection, custody, signing, transaction submission, bridging, or asset movement.
@@ -68,12 +78,11 @@ Google Colab is manually launched and free sessions may disconnect; continuous 2
 
 ## Commercial pilot boundary
 
-A first evaluation can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Customer supplies sanitized exports; AEGIS returns reconciliation and verification workpapers. Scope, data handling, delivery, price, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
+A first public-evidence pilot can cover one DAO/grant program, one reporting period, and up to 20 public disbursement cases, subject to source availability. Each case receives a source map, evidence classification, gap list, and reviewer workpaper. The separate private-data ProofFlow pilot can cover one reporting period, one network (initially Arbitrum One, chain ID 42161), and up to 100 authorization and 100 receipt rows. Scope, data handling, delivery, price, jurisdiction, contract, and payment method must be agreed in writing before real client data is processed. No customer, contract, or revenue is claimed unless independently confirmed.
 
 Client-facing materials: [Product brief](docs/PRODUCT_BRIEF.md) · [Paid pilot offer](docs/COMMERCIAL_PILOT.md) · [Pilot FAQ](docs/PILOT_FAQ.md) · [Introductory email](docs/OUTREACH_EMAIL.md).
 
-
-## 5. Browser Demo — client-side ProofFlow workbench
+## 6. Browser Demo — client-side ProofFlow workbench
 
 Open [product/index.html](product/index.html) in a modern browser or serve this folder over HTTPS. The demo reads CSV/JSON files in the browser tab, runs deterministic matching, and downloads a JSON report, Markdown workpaper, and SHA-256 fingerprints of the input text. It has no upload endpoint, external scripts, wallet connection, or RPC calls.
 

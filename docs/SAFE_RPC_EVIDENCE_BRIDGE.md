@@ -1,9 +1,9 @@
 # AEGIS Safe-to-RPC Evidence Bridge v0.1
 
-**Status:** committed to the existing review branch only. Unit tests are authored but not executed; no live Safe API or RPC calls are claimed.
+**Status:** v0.2 committed to the existing review branch only. Unit tests are authored but not executed; no live Safe API or RPC calls are claimed.
 
 ## Purpose
-Conservatively normalize explicit ERC-20 transfer entries in a Safe Transaction Service snapshot and pair each with exactly one authorization row by transaction hash. The resulting claims can be passed to the existing two-endpoint rpc_dual_verifier.py.
+Conservatively normalize explicit ERC-20 transfer entries in a Safe Transaction Service snapshot and pair each with exactly one authorization row by transaction hash. The adapter supports the documented Safe v2 flat `ETHEREUM_TRANSACTION` transfer records as well as nested transfer arrays used by fixtures. The resulting claims can be passed to the existing two-endpoint rpc_dual_verifier.py.
 
 ## Flow
 1. Fetch an executed-transaction snapshot with safe_tx_collector.py.

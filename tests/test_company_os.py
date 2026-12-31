@@ -63,10 +63,12 @@ class CompanyOSTests(unittest.TestCase):
             "approved": True, "approver": "owner", "action": "send_contract",
             "content_sha256": "a" * 64, "recipient": "legal@example.org",
         }
-        result = gate_external_action("send_contract", approval)
+        result = gate_external_action("send_contract", approval, recipient="legal@example.org", content_sha256="a" * 64)
         self.assertEqual(result["decision"], "READY_FOR_MANUAL_EXECUTION")
         self.assertFalse(result["executed"])
-        self.assertEqual(gate_external_action("sign_contract", approval)["decision"], "BLOCK")
+        self.assertEqual(gate_external_action("sign_contract", approval, recipient="legal@example.org", content_sha256="a" * 64)["decision"], "BLOCK")
+        self.assertEqual(gate_external_action("send_contract", approval, recipient="other@example.org", content_sha256="a" * 64)["decision"], "BLOCK")
+        self.assertEqual(gate_external_action("send_contract", approval, recipient="legal@example.org", content_sha256="b" * 64)["decision"], "BLOCK")
 
     def test_lead_transition_is_sequential(self):
         self.assertTrue(transition_lead("DISCOVERED", "QUALIFIED")["ok"])

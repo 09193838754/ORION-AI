@@ -11,7 +11,6 @@ import argparse
 import datetime as dt
 import json
 import re
-import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
@@ -96,6 +95,7 @@ def collect_safe_transactions(
     records = []
     pages = []
     advertised_count = None
+    has_more_pages = False
 
     for page_number in range(1, max_pages + 1):
         payload = fetch(current)
@@ -115,7 +115,9 @@ def collect_safe_transactions(
         })
         next_url = _safe_next_url(current, payload.get("next"), base_url)
         if not next_url:
+            has_more_pages = False
             break
+        has_more_pages = True
         current = next_url
 
     seen = set()
@@ -144,7 +146,7 @@ def collect_safe_transactions(
             "max_pages": max_pages,
             "advertised_count_first_page": advertised_count,
             "page_metadata": pages,
-            "pagination_truncated_by_max_pages": bool(pages and pages[-1]["page"] == max_pages),
+            "pagination_truncated_by_max_pages": has_more_pages,
         },
         "safe_address": address,
         "read_only": True,
@@ -153,14 +155,14 @@ def collect_safe_transactions(
         "private_key_access": False,
         "raw_record_count": len(records),
         "deduplicated_record_count": len(unique),
-        "records": unique,
+        "records": records,
         "limitations": [
             "This is data indexed and served by Safe Transaction Service, not an independent RPC receipt verification.",
             "The endpoint returns executed transactions; it does not represent the pending proposal queue.",
             "API records can be delayed, incomplete, unavailable, or subject to provider indexing behavior.",
             "A Safe transaction record does not by itself prove valid DAO authorization, beneficiary entitlement, or accounting treatment.",
             "No token decimals or symbols are inferred; preserve raw API fields and verify token contracts separately.",
-            "The service documents a pagination count caveat for transactions sharing the same transaction hash; raw records are preserved before deduplication.",
+            "The service documents a pagination count caveat for transactions sharing the same transaction hash; raw API records are preserved without deduplication.",
             "No private keys, wallet signing, transaction submission, or state-changing API methods are used.",
         ],
     }
@@ -183,7 +185,7 @@ def main() -> int:
     print(json.dumps({
         "output": args.out,
         "safe": report["safe_address"],
-        "records": report["deduplicated_record_count"],
+        "records": report["raw_record_count"],
         "pages": report["source"]["pages_fetched"],
         "read_only": report["read_only"],
     }))

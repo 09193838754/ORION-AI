@@ -52,7 +52,14 @@ wheel_files = sorted(wheel_dir.glob("*.whl")) if wheel_dir.exists() else []
 if wheel_files:
     results.append(run_step("install_rust_python_wheel", [sys.executable, "-m", "pip", "install", "-q", str(wheel_files[-1])]))
     if results[-1]['passed']:
-        smoke = "from aegis_rust_core import compare_transfer\na=compare_transfer(42161,'0xAbCd','0x1234','1000000',42161,'0xabcd','0x1234','1000000')\nassert a == ('MATCH','ALL_FIELDS_MATCH'), a\nb=compare_transfer(42161,'0xabcd','0x1234','10',42161,'0xabcd','0x1234','11')\nassert b[0] == 'MISMATCH', b\nprint('Rust/Python binding smoke test: PASS')\n"
+        smoke = "\n".join([
+            "from aegis_rust_core import compare_transfer",
+            "a=compare_transfer(42161, '0xAbCd', '0x1234', '1000000', 42161, '0xabcd', '0x1234', '1000000')",
+            "assert a == ('MATCH', 'ALL_FIELDS_MATCH'), a",
+            "b=compare_transfer(42161, '0xabcd', '0x1234', '10', 42161, '0xabcd', '0x1234', '11')",
+            "assert b[0] == 'MISMATCH', b",
+            "print('Rust/Python binding smoke test: PASS')",
+        ])
         results.append(run_step("python_binding_smoke_test", [sys.executable, "-c", smoke]))
     else:
         results.append({"name": "python_binding_smoke_test", "passed": False, "exit_code": None, "output_tail": "Skipped: wheel installation failed."})

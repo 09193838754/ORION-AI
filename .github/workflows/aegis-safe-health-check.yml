@@ -1,4 +1,5 @@
 name: AEGIS Safe Health Check
+# Safe validation only; no production writes or asset operations.
 
 on:
   workflow_dispatch:
